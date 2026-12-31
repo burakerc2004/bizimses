@@ -60,8 +60,15 @@
     .room-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .room-btn {
       width: 100%; text-align: left; background: transparent; color: #cbd5e1;
-      padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-weight: 500;
+      padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500;
     }
+    .room-btn-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+    .room-btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .room-count {
+      font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+      background: rgba(148, 163, 184, 0.2); color: #e2e8f0; flex-shrink: 0;
+    }
+    .room-btn.active .room-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
     .room-btn:hover { background: #1e293b; color: #fff; }
     .room-btn.active { background: #1d4ed8; color: #fff; font-weight: 600; }
 
@@ -299,7 +306,7 @@
       <div class="top-bar">
         <div class="room-title" id="currentRoomTitle">🔊 Genel Sohbet</div>
         <div class="top-right-tools">
-          <button class="btn-refresh-conn" onclick="forceRescanRoom()" title="Odadaki kişileri ve yayınları tekrar tara">🔄 Odayı Tara</button>
+          <button class="btn-refresh-conn" onclick="forceRescanRoom()" title="Bağlantıları ve yayınları tazele">🔄 Odayı Tara</button>
           <div class="status-badge" id="statusText">Bağlanıyor...</div>
         </div>
       </div>
@@ -383,8 +390,8 @@
       document.getElementById('snowToggleBtn').textContent = snowEnabled ? '❄️ Kar: Açık' : '❄️ Kar: Kapalı';
     }
 
-    // === SES, ODA VE EKRAN PAYLAŞIMI SİSTEMİ (v3.2 KARARLI BAĞLANTI) ===
-    const MAX_SEATS = 8;
+    // === KALICI SUNUCU AĞI & ANINDA ODA GEÇİŞİ (v3.3) ===
+    const MAX_SEATS = 10;
     const PEER_CONFIG = {
       config: {
         iceServers: [
@@ -408,23 +415,23 @@
     let groupPass = "";
     let currentRoomId = "genel";
     let activeMainTab = "voice";
-    let roomPrefix = "";
+    let serverPrefix = "";
     let mySeat = 1;
     let isMuted = false;
-    let sessionToken = 0;
+    let serverToken = 0;
 
     let peer = null;
     let localStream = null;
     let screenStream = null;
-    let peers = {};          // Sadece GERÇEKTEN bağlanan kullanıcılar: pid -> { conn, call, username, muted, sharing, audioEl }
-    let pendingData = {};    // pid -> timestamp
-    let pendingAudio = {};   // pid -> timestamp
+    let peers = {};          // Sunucudaki TÜM bağlı kişiler: pid -> { conn, call, username, muted, sharing, room, audioEl }
+    let pendingData = {};    // pid -> { conn, ts }
+    let pendingAudio = {};   // pid -> ts
     let screenCalls = {};    // pid -> giden ekran MediaConnection
     let activeScreens = {};  // 'me' veya pid -> { stream, username, call }
     let analyserStops = {};  // id -> stop()
+    let monitorAudioCtx = null;
 
-    let roomScanTimer = null;
-    let switchDelayTimer = null;
+    let meshTimer = null;
     let seatRetryTimer = null;
     let reconnectTimer = null;
 
@@ -443,17 +450,42 @@
       return m ? parseInt(m[1], 10) : 0;
     }
 
+    function getRoomLabel(roomId) {
+      const r = rooms.find(x => x.id === roomId);
+      return r ? r.label : roomId;
+    }
+
+    function ensureRoomExists(roomId, label) {
+      if (!roomId) return;
+      if (!rooms.find(r => r.id === roomId)) {
+        rooms.push({ id: roomId, label: label || roomId, icon: '🔒' });
+      }
+    }
+
+    function getMySyncPayload() {
+      return {
+        type: 'sync',
+        username: myName,
+        muted: isMuted,
+        sharing: !!screenStream,
+        room: currentRoomId,
+        roomLabel: getRoomLabel(currentRoomId)
+      };
+    }
+
     window.getMyUsername = () => myName || "Oyuncu";
+
+    // Oyun ve sohbet olaylarını SADECE aynı odadaki kişilere gönder
     window.broadcastGameEvent = (payload) => {
       Object.values(peers).forEach(p => {
-        if (p.conn && p.conn.open) {
-          try { p.conn.send({ type: 'game-event', payload }); } catch (e) {}
+        if (p.conn && p.conn.open && p.room === currentRoomId) {
+          try { p.conn.send({ type: 'game-event', room: currentRoomId, payload }); } catch (e) {}
         }
       });
     };
 
     function broadcastSync() {
-      const msg = { type: 'sync', username: myName, muted: isMuted, sharing: !!screenStream };
+      const msg = getMySyncPayload();
       Object.values(peers).forEach(p => {
         if (p.conn && p.conn.open) {
           try { p.conn.send(msg); } catch (e) {}
@@ -502,6 +534,13 @@
     }
     loadMics();
 
+    document.getElementById('roomPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') enterServer();
+    });
+    document.getElementById('customRoomInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') createOrJoinCustomRoom();
+    });
+
     function playBeep(freq) {
       try {
         const ctx = new AudioContext();
@@ -542,6 +581,8 @@
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'flex';
         monitorSpeaking(localStream, 'me');
+
+        connectToServer();
         switchRoom('genel');
       } catch (err) {
         document.getElementById('errorMsg').textContent = "Mikrofon başlatılamadı!";
@@ -550,13 +591,29 @@
       }
     }
 
+    function countUsersInRoom(roomId) {
+      let count = (roomId === currentRoomId) ? 1 : 0;
+      Object.values(peers).forEach(p => {
+        if (p.conn && p.conn.open && p.room === roomId) count++;
+      });
+      return count;
+    }
+
     function renderRooms() {
       const container = document.getElementById('roomList');
+      if (!container) return;
       container.innerHTML = '';
       rooms.forEach(r => {
+        const cnt = countUsersInRoom(r.id);
         const btn = document.createElement('button');
         btn.className = 'room-btn' + (r.id === currentRoomId ? ' active' : '');
-        btn.innerHTML = `<span>${r.icon}</span><span>${escapeHtml(r.label)}</span>`;
+        btn.innerHTML = `
+          <span class="room-btn-left">
+            <span>${r.icon}</span>
+            <span class="room-btn-label">${escapeHtml(r.label)}</span>
+          </span>
+          ${cnt > 0 ? `<span class="room-count">${cnt}</span>` : ''}
+        `;
         btn.onclick = () => {
           if (r.id !== currentRoomId) switchRoom(r.id);
           if (activeMainTab !== 'voice') switchMainTab('voice');
@@ -571,49 +628,34 @@
       if (!rawName) return;
 
       const id = rawName.toLowerCase();
-      if (!rooms.find(r => r.id === id)) {
-        rooms.push({ id, label: rawName, icon: '🔒' });
-      }
+      ensureRoomExists(id, rawName);
       input.value = '';
       switchRoom(id);
       if (activeMainTab !== 'voice') switchMainTab('voice');
     }
 
-    function switchRoom(roomId) {
-      sessionToken++;
-      const myToken = sessionToken;
-      cleanupRoomConnection();
-
-      currentRoomId = roomId;
-      const roomObj = rooms.find(r => r.id === roomId) || { icon: '🔒', label: roomId };
-      document.getElementById('currentRoomTitle').textContent = `${roomObj.icon} ${roomObj.label}`;
-      document.getElementById('statusText').textContent = "Odaya bağlanıyor...";
-
-      renderRooms();
-      renderUserList();
-      renderScreenStage();
-
-      roomPrefix = `btayfa2_${toHex(groupPass)}_${toHex(currentRoomId)}_s_`;
-
-      // Eski WebSocket kapanışına kısa nefes payı bırak, sonra yeni koltuğa otur
-      switchDelayTimer = setTimeout(() => {
-        if (myToken !== sessionToken) return;
-        tryTakeSeat(1, myToken, 0);
-      }, 220);
+    // === SUNUCUYA TEK SEFERLİK BAĞLANTI (ODALAR DEĞİŞSE DE ASLA KOPMAZ) ===
+    function connectToServer() {
+      cleanupServerConnection();
+      serverToken++;
+      const myToken = serverToken;
+      serverPrefix = `btayfa3_${toHex(groupPass)}_s_`;
+      document.getElementById('statusText').textContent = "Sunucuya bağlanıyor...";
+      tryTakeSeat(1, myToken, 0);
     }
 
-    function clearRoomTimers() {
-      if (roomScanTimer) { clearInterval(roomScanTimer); roomScanTimer = null; }
-      if (switchDelayTimer) { clearTimeout(switchDelayTimer); switchDelayTimer = null; }
+    function clearServerTimers() {
+      if (meshTimer) { clearInterval(meshTimer); meshTimer = null; }
       if (seatRetryTimer) { clearTimeout(seatRetryTimer); seatRetryTimer = null; }
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     }
 
-    function cleanupRoomConnection() {
-      clearRoomTimers();
+    function cleanupServerConnection() {
+      clearServerTimers();
       stopScreenShare(true);
 
-      Object.values(peers).forEach(p => {
+      Object.keys(peers).forEach(pid => {
+        const p = peers[pid];
         if (p.conn) {
           p.conn._replaced = true;
           if (p.conn.open) {
@@ -621,26 +663,14 @@
           }
           try { p.conn.close(); } catch (e) {}
         }
-        if (p.call) {
-          p.call._replaced = true;
-          try { p.call.close(); } catch (e) {}
-        }
-        if (p.audioEl) {
-          p.audioEl.srcObject = null;
-        }
+        closePeerAudio(pid);
+        closePeerScreen(pid);
       });
 
-      Object.values(activeScreens).forEach(s => {
-        if (s.call) {
-          s.call._replaced = true;
-          try { s.call.close(); } catch (e) {}
-        }
-      });
-
-      Object.keys(analyserStops).forEach(id => {
-        if (id !== 'me') {
-          analyserStops[id]();
-          delete analyserStops[id];
+      Object.values(pendingData).forEach(pd => {
+        if (pd && pd.conn) {
+          pd.conn._replaced = true;
+          try { pd.conn.close(); } catch (e) {}
         }
       });
 
@@ -657,59 +687,59 @@
     }
 
     function tryTakeSeat(seatNum, token, retryCycle) {
-      if (token !== sessionToken) return;
+      if (token !== serverToken) return;
 
       if (seatNum > MAX_SEATS) {
         if (retryCycle < 3) {
           document.getElementById('statusText').textContent = "🔄 Boş koltuk aranıyor...";
           seatRetryTimer = setTimeout(() => tryTakeSeat(1, token, retryCycle + 1), 1600);
         } else {
-          document.getElementById('statusText').textContent = "🔴 Oda dolu (Maks 8 kişi)";
+          document.getElementById('statusText').textContent = "🔴 Sunucu dolu (Maks 10 kişi)";
         }
         return;
       }
 
       mySeat = seatNum;
-      const myPeerId = roomPrefix + mySeat;
+      const myPeerId = serverPrefix + mySeat;
       const currentPeer = new Peer(myPeerId, PEER_CONFIG);
       peer = currentPeer;
 
       currentPeer.on('open', () => {
-        if (token !== sessionToken || peer !== currentPeer) {
+        if (token !== serverToken || peer !== currentPeer) {
           try { currentPeer.destroy(); } catch (e) {}
           return;
         }
         document.getElementById('statusText').textContent = `🟢 Bağlı (Koltuk #${mySeat})`;
         setupPeerListeners(currentPeer, token);
-        scanAndConnectRoom(token, true);
+        maintainServerMesh(token, true);
 
-        if (roomScanTimer) clearInterval(roomScanTimer);
-        roomScanTimer = setInterval(() => scanAndConnectRoom(token, false), 4000);
+        if (meshTimer) clearInterval(meshTimer);
+        meshTimer = setInterval(() => maintainServerMesh(token, false), 2500);
       });
 
       currentPeer.on('disconnected', () => {
-        if (token !== sessionToken || peer !== currentPeer || currentPeer.destroyed) return;
+        if (token !== serverToken || peer !== currentPeer || currentPeer.destroyed) return;
         document.getElementById('statusText').textContent = "🟡 Bağlantı tazeleniyor...";
         if (reconnectTimer) clearTimeout(reconnectTimer);
         reconnectTimer = setTimeout(() => {
-          if (token === sessionToken && peer === currentPeer && !currentPeer.destroyed && currentPeer.disconnected) {
+          if (token === serverToken && peer === currentPeer && !currentPeer.destroyed && currentPeer.disconnected) {
             try { currentPeer.reconnect(); } catch (e) {}
           }
         }, 1500);
       });
 
       currentPeer.on('error', (err) => {
-        if (token !== sessionToken || peer !== currentPeer) return;
+        if (token !== serverToken || peer !== currentPeer) return;
         if (err.type === 'unavailable-id') {
           try { currentPeer.destroy(); } catch (e) {}
           tryTakeSeat(seatNum + 1, token, retryCycle);
         } else if (err.type === 'peer-unavailable') {
-          // Boş koltuğa bağlanmaya çalışırken gelen normal uyarı - görmezden gel
+          // Boş koltuk taraması — normal durum
         } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') {
           document.getElementById('statusText').textContent = "🟡 Sunucu bekleniyor...";
           if (reconnectTimer) clearTimeout(reconnectTimer);
           reconnectTimer = setTimeout(() => {
-            if (token === sessionToken && peer === currentPeer && !currentPeer.destroyed && currentPeer.disconnected) {
+            if (token === serverToken && peer === currentPeer && !currentPeer.destroyed && currentPeer.disconnected) {
               try { currentPeer.reconnect(); } catch (e) {}
             }
           }, 2200);
@@ -719,88 +749,213 @@
 
     function setupPeerListeners(currentPeer, token) {
       currentPeer.on('connection', (conn) => {
-        if (token !== sessionToken || peer !== currentPeer) return;
-        conn._isOutgoing = false;
+        if (token !== serverToken || peer !== currentPeer) return;
         setupDataConn(conn, token);
       });
 
       currentPeer.on('call', (call) => {
-        if (token !== sessionToken || peer !== currentPeer) return;
-        if (call.metadata && call.metadata.type === 'screen') {
+        if (token !== serverToken || peer !== currentPeer) return;
+        const meta = call.metadata || {};
+
+        if (meta.type === 'screen') {
+          if (meta.room && meta.room !== currentRoomId) {
+            call._replaced = true;
+            try { call.close(); } catch (e) {}
+            return;
+          }
           try { call.answer(); } catch (e) {}
           setupScreenReceiveCall(call, token);
         } else {
+          if (meta.room && meta.room !== currentRoomId) {
+            call._replaced = true;
+            try { call.close(); } catch (e) {}
+            return;
+          }
+          const entry = ensurePeerEntry(call.peer, meta.username);
+          if (meta.room) {
+            entry.room = meta.room;
+            ensureRoomExists(meta.room, meta.roomLabel);
+          }
           try { call.answer(localStream); } catch (e) {}
           setupMediaCall(call, token);
         }
       });
     }
 
+    // === ANINDA ODA DEĞİŞTİRME (PEER BAĞLANTISINI KOPARMAZ!) ===
+    function switchRoom(roomId) {
+      const targetRoom = roomId || 'genel';
+      const changed = (targetRoom !== currentRoomId);
+
+      if (changed && screenStream) {
+        stopScreenShare(false);
+      }
+
+      currentRoomId = targetRoom;
+      ensureRoomExists(currentRoomId, getRoomLabel(currentRoomId));
+
+      const roomObj = rooms.find(r => r.id === currentRoomId) || { icon: '🔒', label: currentRoomId };
+      document.getElementById('currentRoomTitle').textContent = `${roomObj.icon} ${roomObj.label}`;
+
+      // Oda değişince diğer odalardaki kişilerin ses/ekranını kapat, yeni odadakilerle anında aç
+      pendingAudio = {};
+      broadcastSync();
+      syncRoomMedia(true);
+      renderRooms();
+      renderUserList();
+      renderScreenStage();
+    }
+
     function forceRescanRoom() {
       if (!peer || peer.destroyed) {
-        switchRoom(currentRoomId);
+        connectToServer();
         return;
       }
       if (peer.disconnected) {
         try { peer.reconnect(); } catch (e) {}
       }
-      pendingData = {};
       pendingAudio = {};
-      scanAndConnectRoom(sessionToken, true);
-
-      // Eksik yayınları tekrar iste
-      Object.keys(peers).forEach(pid => {
-        if (peers[pid].sharing && !activeScreens[pid]) {
-          requestScreenFromPeer(pid);
-        }
-      });
+      broadcastSync();
+      maintainServerMesh(serverToken, true);
     }
 
-    function scanAndConnectRoom(token, forceAll) {
-      if (token !== sessionToken || !peer || peer.destroyed) return;
+    // Sunucu ağını canlı tut: sadece büyük koltuk küçük koltuğa bağlanır (çakışma sıfır!)
+    function maintainServerMesh(token, force) {
+      if (token !== serverToken || !peer || peer.destroyed) return;
       if (peer.disconnected) {
         try { peer.reconnect(); } catch (e) {}
         return;
       }
 
       const now = Date.now();
-      for (let i = 1; i <= MAX_SEATS; i++) {
-        if (i === mySeat) continue;
-        const targetId = roomPrefix + i;
+      for (let i = 1; i < mySeat; i++) {
+        const targetId = serverPrefix + i;
         const existing = peers[targetId];
         const hasOpenData = !!(existing && existing.conn && existing.conn.open);
-        const hasAudio = !!(existing && existing.audioEl);
 
-        // Eksik veri bağlantısını kur
-        if (!hasOpenData && (forceAll || !pendingData[targetId] || now - pendingData[targetId] > 7500)) {
-          pendingData[targetId] = now;
-          try {
-            const conn = peer.connect(targetId, {
-              reliable: true,
-              metadata: { username: myName, muted: isMuted, sharing: !!screenStream }
-            });
-            if (conn) {
-              conn._isOutgoing = true;
-              setupDataConn(conn, token);
+        if (!hasOpenData) {
+          const pend = pendingData[targetId];
+          if (force || !pend || (now - pend.ts > 6500)) {
+            if (pend && pend.conn) {
+              pend.conn._replaced = true;
+              try { pend.conn.close(); } catch (e) {}
             }
-          } catch (e) {}
+            try {
+              const conn = peer.connect(targetId, {
+                reliable: true,
+                metadata: getMySyncPayload()
+              });
+              if (conn) {
+                pendingData[targetId] = { conn, ts: now };
+                setupDataConn(conn, token);
+              }
+            } catch (e) {}
+          }
         }
+      }
 
-        // Eksik ses bağlantısını kur
-        if (!hasAudio && localStream && (forceAll || !pendingAudio[targetId] || now - pendingAudio[targetId] > 7500)) {
-          pendingAudio[targetId] = now;
-          try {
-            const call = peer.call(targetId, localStream, {
-              metadata: { type: 'audio', username: myName }
-            });
-            if (call) setupMediaCall(call, token);
-          } catch (e) {}
-        }
+      syncRoomMedia(force);
+    }
 
-        // Karşı taraf yayın yapıyorsa ama bizde açılmadıysa tekrar iste
-        if (hasOpenData && existing.sharing && !activeScreens[targetId]) {
-          requestScreenFromPeer(targetId);
+    function syncRoomMedia(force) {
+      const now = Date.now();
+      Object.keys(peers).forEach(pid => {
+        const p = peers[pid];
+        if (!p.conn || !p.conn.open) return;
+
+        const sameRoom = (p.room === currentRoomId);
+        const remoteSeat = getSeatFromPid(pid);
+
+        if (!sameRoom) {
+          closePeerAudio(pid);
+          closePeerScreen(pid);
+        } else {
+          // Aynı odadayız: ses çağrısını deterministik olarak büyük koltuk başlatır
+          if (!p.audioEl && localStream) {
+            if (mySeat > remoteSeat) {
+              if (force || !pendingAudio[pid] || now - pendingAudio[pid] > 4500) {
+                startAudioCall(pid);
+              }
+            } else {
+              if (force || !pendingAudio[pid] || now - pendingAudio[pid] > 4500) {
+                pendingAudio[pid] = now;
+                try { p.conn.send({ type: 'need-audio', room: currentRoomId }); } catch (e) {}
+              }
+            }
+          }
+
+          if (screenStream && !screenCalls[pid]) {
+            sendScreenToPeer(pid);
+          }
+
+          if (p.sharing && !activeScreens[pid]) {
+            requestScreenFromPeer(pid);
+          }
         }
+      });
+    }
+
+    function startAudioCall(pid) {
+      if (!peer || peer.destroyed || peer.disconnected || !localStream) return;
+      const p = peers[pid];
+      if (!p || !p.conn || !p.conn.open || p.room !== currentRoomId) return;
+
+      pendingAudio[pid] = Date.now();
+      if (p.call) {
+        p.call._replaced = true;
+        try { p.call.close(); } catch (e) {}
+        p.call = null;
+      }
+
+      try {
+        const call = peer.call(pid, localStream, {
+          metadata: {
+            type: 'audio',
+            username: myName,
+            room: currentRoomId,
+            roomLabel: getRoomLabel(currentRoomId)
+          }
+        });
+        if (call) {
+          p.call = call;
+          setupMediaCall(call, serverToken);
+        }
+      } catch (e) {}
+    }
+
+    function closePeerAudio(pid) {
+      delete pendingAudio[pid];
+      if (analyserStops[pid]) {
+        analyserStops[pid]();
+        delete analyserStops[pid];
+      }
+      const p = peers[pid];
+      if (!p) return;
+      if (p.call) {
+        p.call._replaced = true;
+        try { p.call.close(); } catch (e) {}
+        p.call = null;
+      }
+      if (p.audioEl) {
+        try { p.audioEl.pause(); } catch (e) {}
+        p.audioEl.srcObject = null;
+        p.audioEl = null;
+      }
+    }
+
+    function closePeerScreen(pid) {
+      if (screenCalls[pid]) {
+        screenCalls[pid]._replaced = true;
+        try { screenCalls[pid].close(); } catch (e) {}
+        delete screenCalls[pid];
+      }
+      if (activeScreens[pid]) {
+        if (activeScreens[pid].call) {
+          activeScreens[pid].call._replaced = true;
+          try { activeScreens[pid].call.close(); } catch (e) {}
+        }
+        delete activeScreens[pid];
+        renderScreenStage();
       }
     }
 
@@ -812,6 +967,7 @@
           username: fallbackName || "Arkadaş",
           muted: false,
           sharing: false,
+          room: 'genel',
           audioEl: null
         };
       } else if (fallbackName && peers[pid].username === "Arkadaş") {
@@ -824,7 +980,7 @@
       const pid = conn.peer;
 
       conn.on('open', () => {
-        if (token !== sessionToken) {
+        if (token !== serverToken) {
           conn._replaced = true;
           try { conn.close(); } catch (e) {}
           return;
@@ -832,18 +988,10 @@
         delete pendingData[pid];
 
         const entry = ensurePeerEntry(pid, conn.metadata?.username);
-
-        // Aynı anda iki kişi birbirine bağlandıysa koltuk numarasına göre çakışmayı çöz
         if (entry.conn && entry.conn !== conn && entry.conn.open) {
-          const remoteSeat = getSeatFromPid(pid);
-          const keepNew = (mySeat > remoteSeat) ? !!conn._isOutgoing : !conn._isOutgoing;
-          if (!keepNew) {
-            conn._replaced = true;
-            try { conn.close(); } catch (e) {}
-            return;
-          }
-          entry.conn._replaced = true;
-          try { entry.conn.close(); } catch (e) {}
+          conn._replaced = true;
+          try { conn.close(); } catch (e) {}
+          return;
         }
 
         entry.conn = conn;
@@ -851,64 +999,73 @@
           if (conn.metadata.username) entry.username = conn.metadata.username;
           if (typeof conn.metadata.muted === 'boolean') entry.muted = conn.metadata.muted;
           if (typeof conn.metadata.sharing === 'boolean') entry.sharing = conn.metadata.sharing;
+          if (conn.metadata.room) {
+            entry.room = conn.metadata.room;
+            ensureRoomExists(conn.metadata.room, conn.metadata.roomLabel);
+          }
         }
 
-        try {
-          conn.send({ type: 'sync', username: myName, muted: isMuted, sharing: !!screenStream });
-        } catch (e) {}
+        try { conn.send(getMySyncPayload()); } catch (e) {}
 
-        // Biz şu an ekran paylaşıyorsak yeni bağlanan kişiye hemen gönder
-        if (screenStream) {
-          setTimeout(() => {
-            if (token === sessionToken && screenStream && peers[pid]?.conn?.open) {
-              sendScreenToPeer(pid);
-            }
-          }, 350);
-        }
-
+        syncRoomMedia(true);
+        renderRooms();
         renderUserList();
       });
 
       conn.on('data', (data) => {
-        if (token !== sessionToken || !data) return;
+        if (token !== serverToken || !data) return;
         const entry = ensurePeerEntry(pid);
 
         if (data.type === 'sync') {
+          const prevRoom = entry.room;
           if (data.username) entry.username = data.username;
           if (typeof data.muted === 'boolean') entry.muted = data.muted;
           if (typeof data.sharing === 'boolean') entry.sharing = data.sharing;
+          if (data.room) {
+            entry.room = data.room;
+            ensureRoomExists(data.room, data.roomLabel);
+          }
 
           if (activeScreens[pid] && data.username) {
             activeScreens[pid].username = data.username;
             renderScreenStage();
           }
-          if (!entry.sharing && activeScreens[pid]) {
-            if (activeScreens[pid].call) {
-              activeScreens[pid].call._replaced = true;
-              try { activeScreens[pid].call.close(); } catch (e) {}
+
+          if (entry.room !== currentRoomId) {
+            closePeerAudio(pid);
+            closePeerScreen(pid);
+          } else {
+            if (!entry.sharing && activeScreens[pid]) {
+              closePeerScreen(pid);
             }
-            delete activeScreens[pid];
-            renderScreenStage();
-          } else if (entry.sharing && !activeScreens[pid]) {
-            requestScreenFromPeer(pid);
+            if (prevRoom !== currentRoomId) {
+              delete pendingAudio[pid];
+            }
+            syncRoomMedia(prevRoom !== currentRoomId);
           }
+
+          renderRooms();
           renderUserList();
+        } else if (data.type === 'need-audio') {
+          if (data.room === currentRoomId && entry.room === currentRoomId && mySeat > getSeatFromPid(pid)) {
+            const lastTry = pendingAudio[pid] || 0;
+            if (!entry.audioEl && (Date.now() - lastTry > 2200)) {
+              startAudioCall(pid);
+            }
+          }
         } else if (data.type === 'request-screen') {
-          if (screenStream) sendScreenToPeer(pid);
+          if (screenStream && entry.room === currentRoomId) {
+            sendScreenToPeer(pid);
+          }
         } else if (data.type === 'screen-stop') {
           entry.sharing = false;
-          if (activeScreens[pid]) {
-            if (activeScreens[pid].call) {
-              activeScreens[pid].call._replaced = true;
-              try { activeScreens[pid].call.close(); } catch (e) {}
-            }
-            delete activeScreens[pid];
-            renderScreenStage();
-          }
+          closePeerScreen(pid);
           renderUserList();
         } else if (data.type === 'game-event') {
-          if (window.onRemoteGameEvent) {
-            window.onRemoteGameEvent(data.payload, entry.username || 'Arkadaş');
+          if ((!data.room || data.room === currentRoomId) && entry.room === currentRoomId) {
+            if (window.onRemoteGameEvent) {
+              window.onRemoteGameEvent(data.payload, entry.username || 'Arkadaş');
+            }
           }
         } else if (data.type === 'leave') {
           removePeer(pid);
@@ -916,15 +1073,9 @@
       });
 
       conn.on('close', () => {
-        if (token !== sessionToken || conn._replaced) return;
+        if (token !== serverToken || conn._replaced) return;
         if (peers[pid] && peers[pid].conn === conn) {
-          peers[pid].conn = null;
-          // Kısa süre içinde geri bağlanmazsa kullanıcıyı listeden kaldır
-          setTimeout(() => {
-            if (token === sessionToken && peers[pid] && (!peers[pid].conn || !peers[pid].conn.open)) {
-              removePeer(pid);
-            }
-          }, 1200);
+          removePeer(pid);
         }
       });
     }
@@ -933,15 +1084,20 @@
       const pid = call.peer;
 
       call.on('stream', (remoteStream) => {
-        if (token !== sessionToken) {
+        if (token !== serverToken || call._replaced) return;
+        const entry = ensurePeerEntry(pid, call.metadata?.username);
+
+        if (entry.room !== currentRoomId) {
           call._replaced = true;
           try { call.close(); } catch (e) {}
           return;
         }
+
+        if (entry.call === call && entry.audioEl && entry.audioEl.srcObject === remoteStream) {
+          return;
+        }
+
         delete pendingAudio[pid];
-
-        const entry = ensurePeerEntry(pid, call.metadata?.username);
-
         if (entry.call && entry.call !== call) {
           entry.call._replaced = true;
           try { entry.call.close(); } catch (e) {}
@@ -960,16 +1116,10 @@
       });
 
       call.on('close', () => {
-        if (token !== sessionToken || call._replaced) return;
+        if (token !== serverToken || call._replaced) return;
         if (peers[pid] && peers[pid].call === call) {
-          if (analyserStops[pid]) { analyserStops[pid](); delete analyserStops[pid]; }
-          if (peers[pid].audioEl) { peers[pid].audioEl.srcObject = null; peers[pid].audioEl = null; }
-          peers[pid].call = null;
-          if (!peers[pid].conn || !peers[pid].conn.open) {
-            removePeer(pid);
-          } else {
-            renderUserList();
-          }
+          closePeerAudio(pid);
+          renderUserList();
         }
       });
     }
@@ -977,14 +1127,21 @@
     // === EKRAN PAYLAŞIMI ALMA ===
     function requestScreenFromPeer(pid) {
       const p = peers[pid];
-      if (p && p.conn && p.conn.open) {
+      if (p && p.conn && p.conn.open && p.room === currentRoomId) {
         try { p.conn.send({ type: 'request-screen' }); } catch (e) {}
       }
     }
 
     function attachIncomingScreen(pid, remoteScreen, call, token) {
-      if (token !== sessionToken || !remoteScreen) return;
+      if (token !== serverToken || call._replaced || !remoteScreen) return;
       if (remoteScreen.getVideoTracks && remoteScreen.getVideoTracks().length === 0) return;
+
+      const entry = ensurePeerEntry(pid, call.metadata?.username);
+      if (entry.room !== currentRoomId) {
+        call._replaced = true;
+        try { call.close(); } catch (e) {}
+        return;
+      }
 
       const prev = activeScreens[pid];
       if (prev && prev.call && prev.call !== call) {
@@ -992,7 +1149,6 @@
         try { prev.call.close(); } catch (e) {}
       }
 
-      const entry = ensurePeerEntry(pid, call.metadata?.username);
       entry.sharing = true;
       activeScreens[pid] = {
         stream: remoteScreen,
@@ -1011,7 +1167,6 @@
         attachIncomingScreen(pid, remoteScreen, call, token);
       });
 
-      // Bazı Electron/WebRTC sürümlerinde ontrack doğrudan yakalanır
       if (call.peerConnection) {
         call.peerConnection.addEventListener('track', (ev) => {
           const stream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
@@ -1020,7 +1175,7 @@
       }
 
       call.on('close', () => {
-        if (token !== sessionToken || call._replaced) return;
+        if (token !== serverToken || call._replaced) return;
         if (activeScreens[pid] && activeScreens[pid].call === call) {
           delete activeScreens[pid];
           renderScreenStage();
@@ -1087,7 +1242,6 @@
           }
         });
       } catch (firstErr) {
-        // Sıkı çözünürlük/FPS kuralı bazı pencere veya ekranlarda reddedilirse esnek modda tekrar dene
         return await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: {
@@ -1117,7 +1271,7 @@
 
         broadcastSync();
         Object.keys(peers).forEach(pid => {
-          if (peers[pid].conn && peers[pid].conn.open) {
+          if (peers[pid].conn && peers[pid].conn.open && peers[pid].room === currentRoomId) {
             sendScreenToPeer(pid);
           }
         });
@@ -1132,7 +1286,8 @@
 
     function sendScreenToPeer(pid) {
       if (!screenStream || !peer || peer.destroyed || peer.disconnected) return;
-      if (!peers[pid] || !peers[pid].conn || !peers[pid].conn.open) return;
+      const p = peers[pid];
+      if (!p || !p.conn || !p.conn.open || p.room !== currentRoomId) return;
 
       if (screenCalls[pid]) {
         screenCalls[pid]._replaced = true;
@@ -1141,7 +1296,9 @@
       }
 
       try {
-        const call = peer.call(pid, screenStream, { metadata: { type: 'screen', username: myName } });
+        const call = peer.call(pid, screenStream, {
+          metadata: { type: 'screen', username: myName, room: currentRoomId }
+        });
         if (call) {
           screenCalls[pid] = call;
           call.on('close', () => {
@@ -1246,36 +1403,16 @@
 
     function removePeer(pid) {
       delete pendingData[pid];
-      delete pendingAudio[pid];
+      closePeerAudio(pid);
+      closePeerScreen(pid);
 
-      if (analyserStops[pid]) {
-        analyserStops[pid]();
-        delete analyserStops[pid];
-      }
-      if (screenCalls[pid]) {
-        screenCalls[pid]._replaced = true;
-        try { screenCalls[pid].close(); } catch (e) {}
-        delete screenCalls[pid];
-      }
-      if (activeScreens[pid]) {
-        if (activeScreens[pid].call) {
-          activeScreens[pid].call._replaced = true;
-          try { activeScreens[pid].call.close(); } catch (e) {}
-        }
-        delete activeScreens[pid];
-        renderScreenStage();
-      }
       if (peers[pid]) {
         if (peers[pid].conn) {
           peers[pid].conn._replaced = true;
           try { peers[pid].conn.close(); } catch (e) {}
         }
-        if (peers[pid].call) {
-          peers[pid].call._replaced = true;
-          try { peers[pid].call.close(); } catch (e) {}
-        }
-        if (peers[pid].audioEl) peers[pid].audioEl.srcObject = null;
         delete peers[pid];
+        renderRooms();
         renderUserList();
       }
     }
@@ -1303,31 +1440,39 @@
 
     function monitorSpeaking(stream, id) {
       if (analyserStops[id]) analyserStops[id]();
-      let stopped = false;
-      const ctx = new AudioContext();
-      const src = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 256;
-      src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-
-      function check() {
-        if (stopped) return;
-        analyser.getByteFrequencyData(data);
-        const avg = data.reduce((a, b) => a + b, 0) / data.length;
-        const el = document.getElementById(`user-${id}`);
-        if (el) {
-          const mutedNow = (id === 'me') ? isMuted : peers[id]?.muted;
-          el.classList.toggle('speaking', avg > 12 && !mutedNow);
+      try {
+        if (!monitorAudioCtx) {
+          monitorAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
-        requestAnimationFrame(check);
-      }
-      check();
+        if (monitorAudioCtx.state === 'suspended') {
+          monitorAudioCtx.resume().catch(() => {});
+        }
+        let stopped = false;
+        const src = monitorAudioCtx.createMediaStreamSource(stream);
+        const analyser = monitorAudioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
 
-      analyserStops[id] = () => {
-        stopped = true;
-        ctx.close().catch(() => {});
-      };
+        function check() {
+          if (stopped) return;
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          const el = document.getElementById(`user-${id}`);
+          if (el) {
+            const mutedNow = (id === 'me') ? isMuted : peers[id]?.muted;
+            el.classList.toggle('speaking', avg > 12 && !mutedNow);
+          }
+          requestAnimationFrame(check);
+        }
+        check();
+
+        analyserStops[id] = () => {
+          stopped = true;
+          try { src.disconnect(); } catch (e) {}
+          try { analyser.disconnect(); } catch (e) {}
+        };
+      } catch (e) {}
     }
 
     function renderUserList() {
@@ -1349,13 +1494,16 @@
 
       Object.keys(peers).forEach(pid => {
         const p = peers[pid];
-        if (!p.audioEl && (!p.conn || !p.conn.open)) return;
+        if (!p.conn || !p.conn.open) return;
+        if (p.room !== currentRoomId) return;
+
         const currentVol = p.audioEl ? Math.round(p.audioEl.volume * 100) : 100;
         const isLive = !!(activeScreens[pid] || p.sharing);
         const peerLive = isLive ? '<span class="live-pill">EKRAN AÇIK</span>' : '';
         const watchBtn = (p.sharing && !activeScreens[pid])
           ? `<button class="btn-watch-live" onclick="requestScreenFromPeer('${pid}')">📺 Yayını Aç</button>`
           : '';
+        const audioState = p.muted ? '🔇 Mikrofonu Kapalı' : (p.audioEl ? '🎧 Bağlı' : '🔄 Ses bağlanıyor...');
 
         list.innerHTML += `
           <div class="user-item" id="user-${pid}">
@@ -1363,7 +1511,7 @@
               <div class="avatar" style="background:#10b981;">${escapeHtml((p.username || '?').charAt(0).toUpperCase())}</div>
               <div>
                 <div style="font-weight:600; font-size:14px;">${escapeHtml(p.username)} ${peerLive}${watchBtn}</div>
-                <div style="font-size:11px; color:#94a3b8;">${p.muted ? '🔇 Mikrofonu Kapalı' : '🎧 Bağlı'}</div>
+                <div style="font-size:11px; color:#94a3b8;">${audioState}</div>
               </div>
             </div>
             <input type="range" class="vol-slider" min="0" max="100" value="${currentVol}"
@@ -1375,14 +1523,14 @@
 
     function disconnectServer() {
       if (window.GameCenter) window.GameCenter.stopCurrent();
-      cleanupRoomConnection();
+      cleanupServerConnection();
       if (analyserStops['me']) { analyserStops['me'](); delete analyserStops['me']; }
       if (localStream) localStream.getTracks().forEach(t => t.stop());
       location.reload();
     }
 
     window.addEventListener('beforeunload', () => {
-      cleanupRoomConnection();
+      cleanupServerConnection();
     });
   </script>
 
