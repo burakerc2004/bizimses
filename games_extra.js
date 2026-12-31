@@ -1,8 +1,8 @@
 (function () {
-  // === EK STİLLER (ODA SOHBETİ + MAYIN TARLASI + EMLAK KRALI ANİMASYON & KREDİ) ===
-  if (!document.getElementById('bizimses-extra-v5-css')) {
+  // === EK STİLLER (ODA SOHBETİ + MAYIN TARLASI + 40 KARELİ EMLAK KRALI & POPUP BİLDİRİMLERİ) ===
+  if (!document.getElementById('bizimses-extra-v6-css')) {
     const st = document.createElement('style');
-    st.id = 'bizimses-extra-v5-css';
+    st.id = 'bizimses-extra-v6-css';
     st.textContent = `
       /* ODA YAZILI SOHBET PANELİ */
       #voiceView.has-room-chat {
@@ -27,14 +27,10 @@
         overflow: hidden;
         transition: width 0.2s ease;
       }
-      .room-chat-panel.collapsed {
-        width: 44px;
-      }
+      .room-chat-panel.collapsed { width: 44px; }
       .room-chat-panel.collapsed .rc-body,
       .room-chat-panel.collapsed .rc-form,
-      .room-chat-panel.collapsed .rc-title-text {
-        display: none;
-      }
+      .room-chat-panel.collapsed .rc-title-text { display: none; }
       .rc-header {
         padding: 10px 12px;
         background: #1e293b;
@@ -48,104 +44,52 @@
         color: #93c5fd;
       }
       .rc-toggle-btn {
-        background: #334155;
-        color: #e2e8f0;
-        padding: 3px 7px;
-        font-size: 11px;
-        border-radius: 6px;
+        background: #334155; color: #e2e8f0;
+        padding: 3px 7px; font-size: 11px; border-radius: 6px;
       }
       .rc-toggle-btn:hover { background: #475569; }
       .rc-body {
-        flex: 1;
-        overflow-y: auto;
-        padding: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        user-select: text;
+        flex: 1; overflow-y: auto; padding: 10px;
+        display: flex; flex-direction: column; gap: 8px; user-select: text;
       }
       .rc-empty {
-        margin: auto;
-        text-align: center;
-        font-size: 12px;
-        color: #64748b;
-        padding: 16px;
+        margin: auto; text-align: center; font-size: 12px; color: #64748b; padding: 16px;
       }
       .rc-msg {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 10px;
-        padding: 7px 9px;
-        max-width: 94%;
-        align-self: flex-start;
-        word-break: break-word;
+        background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+        padding: 7px 9px; max-width: 94%; align-self: flex-start; word-break: break-word;
       }
-      .rc-msg.mine {
-        background: #1d4ed8;
-        border-color: #3b82f6;
-        align-self: flex-end;
-      }
+      .rc-msg.mine { background: #1d4ed8; border-color: #3b82f6; align-self: flex-end; }
       .rc-msg-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 3px;
-        font-size: 10.5px;
-        color: #cbd5e1;
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; margin-bottom: 3px; font-size: 10.5px; color: #cbd5e1;
       }
       .rc-msg.mine .rc-msg-head { color: #dbeafe; }
       .rc-msg-author { font-weight: 700; }
       .rc-msg-actions { display: flex; align-items: center; gap: 5px; }
       .rc-del-btn {
-        background: rgba(15, 23, 42, 0.45);
-        color: #fecaca;
-        padding: 1px 5px;
-        font-size: 10px;
-        border-radius: 5px;
-        cursor: pointer;
-        border: 1px solid rgba(248, 113, 113, 0.35);
+        background: rgba(15, 23, 42, 0.45); color: #fecaca;
+        padding: 1px 5px; font-size: 10px; border-radius: 5px;
+        cursor: pointer; border: 1px solid rgba(248, 113, 113, 0.35);
       }
       .rc-del-btn:hover { background: #dc2626; color: #fff; }
-      .rc-msg-text {
-        font-size: 12.5px;
-        color: #f8fafc;
-        line-height: 1.38;
-        white-space: pre-wrap;
-      }
+      .rc-msg-text { font-size: 12.5px; color: #f8fafc; line-height: 1.38; white-space: pre-wrap; }
       .rc-form {
-        padding: 8px;
-        background: #1e293b;
-        border-top: 1px solid #334155;
-        display: flex;
-        gap: 6px;
+        padding: 8px; background: #1e293b; border-top: 1px solid #334155;
+        display: flex; gap: 6px;
       }
       .rc-form input {
-        margin: 0;
-        padding: 8px 10px;
-        font-size: 12.5px;
-        flex: 1;
-        background: #0f172a;
-        border: 1px solid #475569;
-        border-radius: 8px;
-        color: #fff;
+        margin: 0; padding: 8px 10px; font-size: 12.5px; flex: 1;
+        background: #0f172a; border: 1px solid #475569; border-radius: 8px; color: #fff;
       }
       .rc-send-btn {
-        background: #2563eb;
-        padding: 8px 12px;
-        font-size: 12px;
-        border-radius: 8px;
-        white-space: nowrap;
+        background: #2563eb; padding: 8px 12px; font-size: 12px;
+        border-radius: 8px; white-space: nowrap;
       }
       .rc-send-btn:hover { background: #1d4ed8; }
       .chat-unread-pill {
-        background: #ef4444;
-        color: #fff;
-        font-size: 10px;
-        font-weight: 800;
-        padding: 1px 6px;
-        border-radius: 10px;
-        margin-left: auto;
+        background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+        padding: 1px 6px; border-radius: 10px; margin-left: auto;
       }
 
       /* MAYIN TARLASI */
@@ -184,7 +128,7 @@
       .ms-n7 { color: #f472b6; }
       .ms-n8 { color: #cbd5e1; }
 
-      /* ONLINE EMLAK KRALI */
+      /* ONLINE EMLAK KRALI (11x11 — 40 KARELİ BÜYÜK HARİTA) */
       .emlak-wrap {
         display: flex; gap: 14px; align-items: flex-start; justify-content: center;
         flex-wrap: wrap; width: 100%;
@@ -192,86 +136,91 @@
       .emlak-board-shell {
         position: relative;
         display: inline-block;
+        max-width: 100%;
+        overflow: auto;
       }
       .emlak-board {
         display: grid;
-        grid-template-columns: repeat(7, 74px);
-        grid-template-rows: repeat(7, 68px);
-        gap: 3px;
+        grid-template-columns: repeat(11, 58px);
+        grid-template-rows: repeat(11, 48px);
+        gap: 2px;
         background: #020617;
-        padding: 6px;
+        padding: 5px;
         border-radius: 12px;
         border: 2px solid #334155;
         box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+        width: fit-content;
       }
       .em-tile {
-        background: #1e293b; border: 1px solid #334155; border-radius: 6px;
+        background: #1e293b; border: 1px solid #334155; border-radius: 5px;
         display: flex; flex-direction: column; justify-content: space-between;
         overflow: hidden; cursor: pointer; position: relative; transition: 0.12s;
       }
+      .em-tile.corner { background: #172554; border-color: #475569; }
       .em-tile:hover { border-color: #93c5fd; z-index: 2; }
-      .em-tile.selected { border: 2px solid #fde047 !important; box-shadow: 0 0 8px rgba(253,224,71,0.45); }
+      .em-tile.selected { border: 2px solid #fde047 !important; box-shadow: 0 0 8px rgba(253,224,71,0.5); z-index: 3; }
       .em-tile.upgradable { box-shadow: inset 0 0 0 2px #34d399; }
       .em-tile.step-glow {
         border-color: #38bdf8 !important;
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.7) !important;
-        z-index: 3;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.8) !important;
+        z-index: 4;
       }
       .em-bar {
-        height: 11px; width: 100%; display: flex; align-items: center;
-        justify-content: center; font-size: 8px; font-weight: 800; color: #fff;
+        height: 9px; width: 100%; display: flex; align-items: center;
+        justify-content: center; font-size: 7.5px; font-weight: 800; color: #fff;
+        letter-spacing: -0.5px;
       }
       .em-tile-body {
-        padding: 2px 3px; text-align: center; flex: 1;
+        padding: 1px 2px; text-align: center; flex: 1;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
-      .em-name { font-size: 9.5px; font-weight: 700; color: #f1f5f9; line-height: 1.1; }
-      .em-price { font-size: 9px; color: #94a3b8; margin-top: 1px; }
+      .em-name { font-size: 8.3px; font-weight: 700; color: #f1f5f9; line-height: 1.05; }
+      .em-price { font-size: 7.8px; color: #94a3b8; margin-top: 1px; line-height: 1; }
       .em-tokens {
         display: flex; flex-wrap: wrap; gap: 2px; justify-content: center;
-        padding: 2px; min-height: 14px; background: rgba(2,6,23,0.45);
+        padding: 1px; min-height: 11px; background: rgba(2,6,23,0.48);
       }
       .em-token {
-        width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.7);
+        width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.75);
         transition: transform 0.12s ease;
       }
       @keyframes emTokenHop {
         0% { transform: scale(1) translateY(0); }
-        45% { transform: scale(1.45) translateY(-6px); box-shadow: 0 5px 10px rgba(255,255,255,0.6); }
+        45% { transform: scale(1.55) translateY(-6px); box-shadow: 0 5px 10px rgba(255,255,255,0.7); }
         100% { transform: scale(1.1) translateY(0); }
       }
-      .em-token.hopping {
-        animation: emTokenHop 0.15s ease-out;
-      }
+      .em-token.hopping { animation: emTokenHop 0.14s ease-out; }
       .em-owner-dot {
-        position: absolute; top: 13px; right: 3px; width: 8px; height: 8px;
+        position: absolute; top: 10px; right: 2px; width: 7px; height: 7px;
         border-radius: 50%; border: 1px solid #fff;
       }
+
+      /* 11x11 ORTA KONTROL ALANI */
       .em-center {
-        grid-row: 2 / 7; grid-column: 2 / 7;
+        grid-row: 2 / 11; grid-column: 2 / 11;
         background: radial-gradient(circle at top, #172554, #0f172a 75%);
-        border: 1px solid #334155; border-radius: 10px; padding: 10px 12px;
-        display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+        border: 1px solid #334155; border-radius: 10px; padding: 14px 16px;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
       }
       .em-center-top {
-        display: flex; justify-content: space-between; align-items: center; gap: 6px;
-        border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 6px; flex-wrap: wrap;
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 8px; flex-wrap: wrap;
       }
       .em-dice-row {
-        display: flex; align-items: center; justify-content: center; gap: 12px; margin: 2px 0;
+        display: flex; align-items: center; justify-content: center; gap: 16px; margin: 4px 0;
       }
       .em-die {
-        width: 46px; height: 46px; border-radius: 10px; background: #f8fafc; color: #0f172a;
-        font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.4); border: 2px solid #cbd5e1;
+        width: 54px; height: 54px; border-radius: 12px; background: #f8fafc; color: #0f172a;
+        font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 5px 14px rgba(0,0,0,0.45); border: 2px solid #cbd5e1;
       }
       @keyframes emDiceShake {
-        0% { transform: rotate(-16deg) scale(1.06) translateY(-2px); background: #fef08a; }
-        25% { transform: rotate(15deg) scale(0.95) translateY(2px); background: #fff; }
+        0% { transform: rotate(-16deg) scale(1.07) translateY(-2px); background: #fef08a; }
+        25% { transform: rotate(15deg) scale(0.94) translateY(2px); background: #fff; }
         50% { transform: rotate(-12deg) scale(1.08) translateY(-3px); background: #e0f2fe; }
-        75% { transform: rotate(14deg) scale(0.96) translateY(1px); background: #fff; }
-        100% { transform: rotate(-16deg) scale(1.06) translateY(-2px); background: #fef08a; }
+        75% { transform: rotate(14deg) scale(0.95) translateY(1px); background: #fff; }
+        100% { transform: rotate(-16deg) scale(1.07) translateY(-2px); background: #fef08a; }
       }
       @keyframes emDicePop {
         0% { transform: scale(1.25); }
@@ -281,17 +230,17 @@
       .em-die.landed { animation: emDicePop 0.25s ease-out; }
 
       .em-actions {
-        display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center;
+        display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
       }
-      .em-actions button { padding: 7px 11px; font-size: 11.5px; }
+      .em-actions button { padding: 8px 13px; font-size: 12px; }
       .em-debt-alert {
-        width: 100%; background: rgba(127, 29, 29, 0.55); border: 1px solid #ef4444;
-        border-radius: 8px; padding: 6px 8px; text-align: center; font-size: 11px; color: #fecaca;
+        width: 100%; background: rgba(127, 29, 29, 0.58); border: 1px solid #ef4444;
+        border-radius: 8px; padding: 7px 10px; text-align: center; font-size: 11.5px; color: #fecaca;
       }
       .em-log {
-        background: rgba(2,6,23,0.75); border: 1px solid #1e293b; border-radius: 8px;
-        padding: 7px 9px; height: 96px; overflow-y: auto; font-size: 11px;
-        color: #cbd5e1; display: flex; flex-direction: column; gap: 3px;
+        background: rgba(2,6,23,0.78); border: 1px solid #1e293b; border-radius: 9px;
+        padding: 9px 11px; height: 155px; overflow-y: auto; font-size: 11.5px;
+        color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;
       }
       .em-side {
         width: 255px; background: #1e293b; border: 1px solid #334155;
@@ -314,40 +263,55 @@
         padding: 10px; font-size: 11.5px; color: #cbd5e1; line-height: 1.5;
       }
 
-      /* KISA SÜRELİ ORTAK BİLDİRİM KARTI (BANNER) */
-      #emBannerSlot {
+      /* HERKESE GÖRÜNEN CANLI POPUP BİLDİRİM YIĞINI */
+      #emPopupStack {
         position: absolute;
-        top: 84px;
+        top: 62px;
         left: 50%;
         transform: translateX(-50%);
-        width: 348px;
-        z-index: 25;
+        width: 400px;
+        max-width: 82%;
+        z-index: 30;
         pointer-events: none;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
       }
-      @keyframes emBannerIn {
-        0% { opacity: 0; transform: translateY(-16px) scale(0.92); }
+      @keyframes emPopIn {
+        0% { opacity: 0; transform: translateY(-18px) scale(0.9); }
         100% { opacity: 1; transform: translateY(0) scale(1); }
       }
-      .em-toast-banner {
+      .em-popup-card {
         width: 100%;
-        padding: 12px 14px;
+        pointer-events: auto;
+        cursor: pointer;
+        padding: 11px 14px;
         border-radius: 12px;
-        text-align: center;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
         border: 2px solid #60a5fa;
         background: rgba(15, 23, 42, 0.96);
-        animation: emBannerIn 0.24s ease-out;
+        animation: emPopIn 0.24s ease-out;
         transition: opacity 0.35s ease, transform 0.35s ease;
       }
-      .em-toast-banner.fade-out { opacity: 0; transform: translateY(-10px) scale(0.96); }
-      .em-toast-banner.theme-danger { border-color: #ef4444; background: linear-gradient(135deg, rgba(127,29,29,0.96), rgba(30,41,59,0.96)); }
-      .em-toast-banner.theme-chance { border-color: #f59e0b; background: linear-gradient(135deg, rgba(120,53,15,0.96), rgba(30,41,59,0.96)); }
-      .em-toast-banner.theme-chest  { border-color: #06b6d4; background: linear-gradient(135deg, rgba(22,78,99,0.96), rgba(30,41,59,0.96)); }
-      .em-toast-banner.theme-gold   { border-color: #eab308; background: linear-gradient(135deg, rgba(113,63,18,0.96), rgba(15,23,42,0.96)); }
-      .em-toast-title { font-size: 14px; font-weight: 800; color: #fef08a; margin-bottom: 3px; }
-      .em-toast-text  { font-size: 12px; color: #f8fafc; line-height: 1.35; }
+      .em-popup-card.fade-out { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      .em-popup-card.theme-danger { border-color: #ef4444; background: linear-gradient(135deg, rgba(127,29,29,0.97), rgba(15,23,42,0.97)); }
+      .em-popup-card.theme-money  { border-color: #10b981; background: linear-gradient(135deg, rgba(6,78,59,0.97), rgba(15,23,42,0.97)); }
+      .em-popup-card.theme-chance { border-color: #f59e0b; background: linear-gradient(135deg, rgba(120,53,15,0.97), rgba(15,23,42,0.97)); }
+      .em-popup-card.theme-chest  { border-color: #06b6d4; background: linear-gradient(135deg, rgba(22,78,99,0.97), rgba(15,23,42,0.97)); }
+      .em-popup-card.theme-gold   { border-color: #eab308; background: linear-gradient(135deg, rgba(113,63,18,0.97), rgba(15,23,42,0.97)); }
+      .em-popup-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        margin-bottom: 3px;
+      }
+      .em-popup-title { font-size: 13.5px; font-weight: 800; color: #fef08a; }
+      .em-popup-badge {
+        font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
+        background: rgba(255,255,255,0.14); color: #fff; white-space: nowrap;
+      }
+      .em-popup-badge.pos { background: #059669; color: #ecfdf5; }
+      .em-popup-badge.neg { background: #dc2626; color: #fef2f2; }
+      .em-popup-text { font-size: 12px; color: #f8fafc; line-height: 1.38; }
     `;
     document.head.appendChild(st);
   }
@@ -425,7 +389,7 @@
   // 1. ÖZELLİK: ODA YAZILI SOHBETİ (CHAT) + MESAJ SİLME + OKUNMAMIŞ SAYACI
   // =========================================================================
   let currentChatRoomId = 'genel';
-  const chatHistoryByRoom = {}; // roomId -> [{ id, senderId, senderName, text, time }]
+  const chatHistoryByRoom = {};
   let unreadChatCount = 0;
 
   function getRoomMsgs(roomId) {
@@ -610,7 +574,6 @@
   }
   initRoomChatUI();
 
-  // Ses sekmesine dönünce okunmamış sayacını sıfırla
   if (typeof window.switchMainTab === 'function') {
     const origSwitchMainTab = window.switchMainTab;
     window.switchMainTab = function (tab, ...rest) {
@@ -728,8 +691,8 @@
       emCard.innerHTML = `
         <div>
           <div class="game-icon">🏙️</div>
-          <h4>7. Online Emlak Kralı</h4>
-          <p>Zar ve piyon animasyonlu, banka kredili & faizli klasik emlak oyunu! 3 geçişte kredini ödeyemezsen batarsın.</p>
+          <h4>7. Online Emlak Kralı (Tam Harita)</h4>
+          <p>40 kareli büyük harita, ayarlanabilir başlangıç parası ve faiz, animasyonlu zar/piyon ve canlı popup bildirimleri!</p>
         </div>
         <span class="game-badge badge-p2p">🎲 Online Masa Oyunu</span>
       `;
@@ -1063,79 +1026,109 @@
   }
 
   // =========================================================================
-  // 7. OYUN: ONLINE EMLAK KRALI (ZAR + PİYON ANİMASYONU + BİLDİRİM + KREDİ/FAİZ)
+  // 7. OYUN: ONLINE EMLAK KRALI (40 KARELİ BÜYÜK HARİTA + LOBİ AYARLARI + POPUP SİSTEMİ)
   // =========================================================================
   function startEmlakGame() {
     const root = getContainer();
 
     const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-    const MAX_LOAN_CAP = 2500;
+    const JAIL_POS = 10;
 
     const GROUPS = {
-      brown:  { color: '#92400e', name: 'Kahverengi' },
-      blue:   { color: '#0284c7', name: 'Açık Mavi' },
-      pink:   { color: '#db2777', name: 'Pembe' },
-      orange: { color: '#ea580c', name: 'Turuncu' },
-      red:    { color: '#dc2626', name: 'Kırmızı' },
-      navy:   { color: '#4338ca', name: 'Lacivert' },
-      rail:   { color: '#475569', name: 'İstasyon' }
+      brown:     { color: '#92400e', name: 'Kahverengi' },
+      lightblue: { color: '#0ea5e9', name: 'Açık Mavi' },
+      pink:      { color: '#db2777', name: 'Pembe' },
+      orange:    { color: '#ea580c', name: 'Turuncu' },
+      red:       { color: '#dc2626', name: 'Kırmızı' },
+      yellow:    { color: '#ca8a04', name: 'Sarı' },
+      green:     { color: '#16a34a', name: 'Yeşil' },
+      navy:      { color: '#4338ca', name: 'Lacivert' },
+      rail:      { color: '#475569', name: 'Tren Garı' },
+      util:      { color: '#0f766e', name: 'Kurum' }
     };
 
+    // 40 Kareli Klasik Tam Boyut Harita (11×11 dış çerçeve — Köşeler: 0, 10, 20, 30)
     const BOARD_DEF = [
-      { idx: 0,  type: 'start',   name: 'BAŞLANGIÇ',   icon: '🏁', desc: 'Geçince +200₺ maaş alırsın. Kredin varsa 3. geçişte ödemen gerekir!' },
-      { idx: 1,  type: 'prop',    name: 'Ulus',        group: 'brown',  price: 60,  rent: 12, houseCost: 50 },
-      { idx: 2,  type: 'chance',  name: 'Şans',        icon: '🎲', desc: 'Sürpriz Şans kartı çek!' },
-      { idx: 3,  type: 'prop',    name: 'Kızılay',     group: 'brown',  price: 80,  rent: 16, houseCost: 50 },
-      { idx: 4,  type: 'tax',     name: 'Gelir Vergi', icon: '💸', amount: 100 },
-      { idx: 5,  type: 'station', name: 'Ankara Garı', group: 'rail',   price: 150, rent: 35 },
-      { idx: 6,  type: 'jail',    name: 'KODES',       icon: '🚓', desc: 'Ziyaretçi veya tutuklu alanı.' },
-      { idx: 7,  type: 'prop',    name: 'Eryaman',     group: 'blue',   price: 100, rent: 20, houseCost: 60 },
-      { idx: 8,  type: 'prop',    name: 'Tunalı',      group: 'blue',   price: 120, rent: 24, houseCost: 60 },
-      { idx: 9,  type: 'chest',   name: 'Hazine',      icon: '📦', desc: 'Hazine sandığından kart çek!' },
-      { idx: 10, type: 'prop',    name: 'Beşiktaş',    group: 'pink',   price: 140, rent: 28, houseCost: 80 },
-      { idx: 11, type: 'prop',    name: 'Kadıköy',     group: 'pink',   price: 160, rent: 32, houseCost: 80 },
-      { idx: 12, type: 'park',    name: 'SERBEST PARK',icon: '🅿️', desc: 'Vergi havuzunda biriken parayı kazan!' },
-      { idx: 13, type: 'prop',    name: 'Alsancak',    group: 'orange', price: 180, rent: 36, houseCost: 100 },
-      { idx: 14, type: 'chance',  name: 'Şans',        icon: '🎲', desc: 'Sürpriz Şans kartı çek!' },
-      { idx: 15, type: 'prop',    name: 'Karşıyaka',   group: 'orange', price: 200, rent: 40, houseCost: 100 },
-      { idx: 16, type: 'station', name: 'Haydarpaşa',  group: 'rail',   price: 150, rent: 35 },
-      { idx: 17, type: 'prop',    name: 'Lara',        group: 'red',    price: 220, rent: 44, houseCost: 120 },
-      { idx: 18, type: 'gotojail',name: 'KODESE GİT',  icon: '🚨', desc: 'Doğrudan Kodese gönderilirsin!' },
-      { idx: 19, type: 'prop',    name: 'Konyaaltı',   group: 'red',    price: 240, rent: 48, houseCost: 120 },
-      { idx: 20, type: 'chest',   name: 'Hazine',      icon: '📦', desc: 'Hazine sandığından kart çek!' },
-      { idx: 21, type: 'tax',     name: 'Lüks Vergi',  icon: '💎', amount: 150 },
-      { idx: 22, type: 'prop',    name: 'Nişantaşı',   group: 'navy',   price: 300, rent: 62, houseCost: 150 },
-      { idx: 23, type: 'prop',    name: 'Bebek',       group: 'navy',   price: 360, rent: 75, houseCost: 150 }
+      { idx: 0,  type: 'start',   name: 'BAŞLANGIÇ',    icon: '🏁', desc: 'Geçince +200₺ maaş alırsın. Kredin varsa 3. geçişte ödemen gerekir!' },
+      { idx: 1,  type: 'prop',    name: 'Ulus',         group: 'brown',     price: 60,  rent: 10, houseCost: 50 },
+      { idx: 2,  type: 'chest',   name: 'Hazine',       icon: '📦', desc: 'Hazine sandığından sürpriz kart çek!' },
+      { idx: 3,  type: 'prop',    name: 'Mamak',        group: 'brown',     price: 80,  rent: 14, houseCost: 50 },
+      { idx: 4,  type: 'tax',     name: 'Gelir Vergi',  icon: '💸', amount: 150 },
+      { idx: 5,  type: 'station', name: 'Ankara Gar',   group: 'rail',      price: 200, rent: 25 },
+      { idx: 6,  type: 'prop',    name: 'Etimesgut',    group: 'lightblue', price: 100, rent: 18, houseCost: 50 },
+      { idx: 7,  type: 'chance',  name: 'Şans',         icon: '🎲', desc: 'Sürpriz Şans kartı çek!' },
+      { idx: 8,  type: 'prop',    name: 'Eryaman',      group: 'lightblue', price: 100, rent: 18, houseCost: 50 },
+      { idx: 9,  type: 'prop',    name: 'Batıkent',     group: 'lightblue', price: 120, rent: 22, houseCost: 50 },
+      { idx: 10, type: 'jail',    name: 'KODES',        icon: '🚓', desc: 'Ziyaretçi veya tutuklu alanı.' },
+      { idx: 11, type: 'prop',    name: 'Kızılay',      group: 'pink',      price: 140, rent: 26, houseCost: 100 },
+      { idx: 12, type: 'util',    name: 'Elektrik İd.', group: 'util',      price: 150, rent: 0 },
+      { idx: 13, type: 'prop',    name: 'Bahçeli',      group: 'pink',      price: 140, rent: 26, houseCost: 100 },
+      { idx: 14, type: 'prop',    name: 'Tunalı',       group: 'pink',      price: 160, rent: 30, houseCost: 100 },
+      { idx: 15, type: 'station', name: 'Alsancak Gar', group: 'rail',      price: 200, rent: 25 },
+      { idx: 16, type: 'prop',    name: 'Bornova',      group: 'orange',    price: 180, rent: 34, houseCost: 100 },
+      { idx: 17, type: 'chest',   name: 'Hazine',       icon: '📦', desc: 'Hazine sandığından sürpriz kart çek!' },
+      { idx: 18, type: 'prop',    name: 'Karşıyaka',    group: 'orange',    price: 180, rent: 34, houseCost: 100 },
+      { idx: 19, type: 'prop',    name: 'Alsancak',     group: 'orange',    price: 200, rent: 38, houseCost: 100 },
+      { idx: 20, type: 'park',    name: 'SERBEST PARK', icon: '🅿️', desc: 'Vergi havuzunda biriken parayı kazan!' },
+      { idx: 21, type: 'prop',    name: 'Lara',         group: 'red',       price: 220, rent: 42, houseCost: 150 },
+      { idx: 22, type: 'chance',  name: 'Şans',         icon: '🎲', desc: 'Sürpriz Şans kartı çek!' },
+      { idx: 23, type: 'prop',    name: 'Konyaaltı',    group: 'red',       price: 220, rent: 42, houseCost: 150 },
+      { idx: 24, type: 'prop',    name: 'Kaş',          group: 'red',       price: 240, rent: 46, houseCost: 150 },
+      { idx: 25, type: 'station', name: 'Haydarpaşa',   group: 'rail',      price: 200, rent: 25 },
+      { idx: 26, type: 'prop',    name: 'Bodrum',       group: 'yellow',    price: 260, rent: 50, houseCost: 150 },
+      { idx: 27, type: 'prop',    name: 'Çeşme',        group: 'yellow',    price: 260, rent: 50, houseCost: 150 },
+      { idx: 28, type: 'util',    name: 'Su İdaresi',   group: 'util',      price: 150, rent: 0 },
+      { idx: 29, type: 'prop',    name: 'Alaçatı',      group: 'yellow',    price: 280, rent: 54, houseCost: 150 },
+      { idx: 30, type: 'gotojail',name: 'KODESE GİT',   icon: '🚨', desc: 'Doğrudan Kodese gönderilirsin!' },
+      { idx: 31, type: 'prop',    name: 'Kadıköy',      group: 'green',     price: 300, rent: 58, houseCost: 200 },
+      { idx: 32, type: 'prop',    name: 'Beşiktaş',     group: 'green',     price: 300, rent: 58, houseCost: 200 },
+      { idx: 33, type: 'chest',   name: 'Hazine',       icon: '📦', desc: 'Hazine sandığından sürpriz kart çek!' },
+      { idx: 34, type: 'prop',    name: 'Etiler',       group: 'green',     price: 320, rent: 64, houseCost: 200 },
+      { idx: 35, type: 'station', name: 'Sirkeci Gar',  group: 'rail',      price: 200, rent: 25 },
+      { idx: 36, type: 'chance',  name: 'Şans',         icon: '🎲', desc: 'Sürpriz Şans kartı çek!' },
+      { idx: 37, type: 'prop',    name: 'Nişantaşı',    group: 'navy',      price: 350, rent: 72, houseCost: 200 },
+      { idx: 38, type: 'tax',     name: 'Lüks Vergi',   icon: '💎', amount: 200 },
+      { idx: 39, type: 'prop',    name: 'Bebek',        group: 'navy',      price: 400, rent: 85, houseCost: 200 }
     ];
 
     const CARDS = [
-      { text: '🎄 Yılbaşı ikramiyesi kazandın! (+150₺)', money: 150 },
-      { text: '📈 Borsadan kâr ettin! (+120₺)', money: 120 },
-      { text: '🎁 Doğum günün! Her oyuncudan 30₺ topla.', collectEach: 30 },
-      { text: '🚀 Başlangıç karesine ışınlandın! (+200₺)', goStart: true },
-      { text: '🚓 Hız cezası yedin! (-80₺ vergi havuzuna)', tax: 80 },
-      { text: '🛠️ Emlak bakım masrafı çıktı! (-100₺)', tax: 100 },
-      { text: '🚨 Vergi kaçakçılığından Kodese düştün!', goJail: true },
-      { text: '🍀 Şanslı gün! Bankadan +90₺ kazandın.', money: 90 },
-      { text: '🍕 Tayfaya yemek ısmarladın! Herkese 25₺ öde.', payEach: 25 },
-      { text: '🎲 Eski dostun borcunu ödedi! (+110₺)', money: 110 }
+      { text: 'Yılbaşı ikramiyesi kazandın!', money: 200 },
+      { text: 'Borsadan kâr ettin!', money: 150 },
+      { text: 'Doğum günün! Her oyuncudan 40₺ hediye topla.', collectEach: 40 },
+      { text: 'Başlangıç karesine ışınlandın! (+200₺ maaş)', goStart: true },
+      { text: 'Radara yakalandın! Hız cezası vergi havuzuna gider.', tax: 100 },
+      { text: 'Emlak tadilat ve bakım masrafı çıktı!', tax: 120 },
+      { text: 'Vergi kaçakçılığından Kodese düştün!', goJail: true },
+      { text: 'Bankadan temettü ödemesi aldın!', money: 110 },
+      { text: 'Tayfaya yemek ısmarladın! Her oyuncuya 35₺ öde.', payEach: 35 },
+      { text: 'Eski dostun borcunu faiziyle geri ödedi!', money: 130 },
+      { text: 'Park cezası yedin!', tax: 75 },
+      { text: 'Yatırım fonun tavan yaptı!', money: 180 }
     ];
 
     const P_COLORS = ['#22c55e', '#38bdf8', '#f43f5e', '#fbbf24', '#a855f7', '#fb923c'];
     const BOT_NAMES = ['🤖 EmlakBot', '🤖 BaronBot', '🤖 KasaBot'];
 
     function tileGridPos(idx) {
-      if (idx <= 6) return { row: 7, col: 7 - idx };
-      if (idx <= 12) return { row: 7 - (idx - 6), col: 1 };
-      if (idx <= 18) return { row: 1, col: 1 + (idx - 12) };
-      return { row: 1 + (idx - 18), col: 7 };
+      if (idx <= 10) return { row: 11, col: 11 - idx };
+      if (idx <= 20) return { row: 11 - (idx - 10), col: 1 };
+      if (idx <= 30) return { row: 1, col: 1 + (idx - 20) };
+      return { row: 1 + (idx - 30), col: 11 };
     }
 
     root.innerHTML = `
       <div class="game-topbar">
         <button class="btn-back" onclick="window.GameCenter.openHub()">← Oyunlara Dön</button>
-        <div style="font-weight:700; color:#fde047;">🏙️ Online Emlak Kralı</div>
+        <div style="font-weight:700; color:#fde047;">🏙️ Emlak Kralı (40 Kare)</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <select id="emStartMoneySelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="Oyuncuların Başlangıç Parası">
+            <option value="1000">💵 Başlangıç: 1.000₺</option>
+            <option value="1500" selected>💵 Başlangıç: 1.500₺</option>
+            <option value="2000">💵 Başlangıç: 2.000₺</option>
+            <option value="2500">💵 Başlangıç: 2.500₺</option>
+            <option value="3000">💵 Başlangıç: 3.000₺</option>
+            <option value="5000">💵 Başlangıç: 5.000₺</option>
+          </select>
           <select id="emInterestSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="Tur Başı Kredi Faiz Oranı">
             <option value="5">🏦 Faiz: %5</option>
             <option value="10" selected>🏦 Faiz: %10</option>
@@ -1148,11 +1141,11 @@
           <button style="background:#4f46e5; padding:6px 11px; font-size:12px;" id="emStartBotBtn">🤖 Botlarla Başlat</button>
         </div>
       </div>
-      <div class="game-stage" style="padding:12px;">
+      <div class="game-stage" style="padding:10px;">
         <div class="emlak-wrap">
           <div class="emlak-board-shell">
             <div class="emlak-board" id="emBoard"></div>
-            <div id="emBannerSlot"></div>
+            <div id="emPopupStack"></div>
           </div>
           <div class="em-side">
             <div class="side-title">
@@ -1178,13 +1171,14 @@
     let selectedTile = 1;
     let lastSfxSeq = 0;
     let lastPlayedAnimSeq = 0;
-    let lastShownBannerSeq = 0;
+    let lastPopupMatchId = null;
+    let lastSeenPopupSeq = 0;
     let botTimer = null;
-    let bannerTimer = null;
     let animTimers = [];
+    let popupTimers = [];
     let running = true;
 
-    // İstemci tarafı görsel animasyon durumu
+    // Görsel animasyon durumu
     let isAnimating = false;
     let isDiceRolling = false;
     let visualDice = [1, 1];
@@ -1193,26 +1187,27 @@
     let glowTileIdx = -1;
 
     let state = {
-      status: 'lobby', // lobby | playing | finished
+      status: 'lobby',
       matchId: null,
       hostId: null,
+      startMoney: 1500,
       interestRate: 10,
       players: [],
       tiles: BOARD_DEF.map(t => ({ idx: t.idx, owner: null, houses: 0 })),
       turnIdx: 0,
-      phase: 'roll', // roll | buy | debt | end
+      phase: 'roll',
       dice: [1, 1],
       doublesCount: 0,
       canRollAgain: false,
-      parkPot: 100,
+      parkPot: 150,
       winnerName: null,
-      log: ['🏙️ Faiz oranını seç ve arkadaşların gelince oyunu başlat!'],
+      log: ['🏙️ Başlangıç parasını ve faiz oranını seçip oyunu başlat!'],
       sfxSeq: 0,
       sfxType: null,
       animSeq: 0,
       lastAnim: null,
-      bannerSeq: 0,
-      banner: null
+      popupSeq: 0,
+      popups: []
     };
 
     function sendEmlak(payload) {
@@ -1234,6 +1229,13 @@
       glowTileIdx = -1;
     }
 
+    function clearPopupTimers() {
+      popupTimers.forEach(t => clearTimeout(t));
+      popupTimers = [];
+      const stack = document.getElementById('emPopupStack');
+      if (stack) stack.innerHTML = '';
+    }
+
     function pruneLobby() {
       const now = Date.now();
       lobby.set(EXTRA_CLIENT_ID, { id: EXTRA_CLIENT_ID, name: getMyName(), lastSeen: now });
@@ -1244,7 +1246,7 @@
 
     function pushLog(msg) {
       state.log.unshift(msg);
-      if (state.log.length > 24) state.log.pop();
+      if (state.log.length > 28) state.log.pop();
     }
 
     function triggerSfx(type) {
@@ -1258,30 +1260,69 @@
       else if (type === 'win') playWin();
     }
 
-    function setBanner(title, text, theme = 'info') {
-      state.bannerSeq++;
-      state.banner = { seq: state.bannerSeq, title, text, theme };
+    // Herkese ortak giden popup bildirimi ekle (aynı turda birden fazla olayı sırayla gösterir)
+    function pushPopup(title, text, theme = 'info', badge = '', badgeType = '') {
+      state.popupSeq++;
+      state.popups.push({
+        seq: state.popupSeq,
+        title,
+        text,
+        theme,
+        badge,
+        badgeType
+      });
+      if (state.popups.length > 14) state.popups.shift();
     }
 
-    function showToastBanner(banner) {
-      const slot = document.getElementById('emBannerSlot');
-      if (!slot || !banner) return;
-      if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    function displaySinglePopup(p) {
+      const stack = document.getElementById('emPopupStack');
+      if (!stack || !p) return;
 
-      slot.innerHTML = `
-        <div class="em-toast-banner theme-${esc(banner.theme || 'info')}" id="emActiveBanner">
-          <div class="em-toast-title">${esc(banner.title)}</div>
-          <div class="em-toast-text">${esc(banner.text)}</div>
+      // Aynı anda ekranda en fazla 3 popup kalsın
+      while (stack.children.length >= 3) {
+        stack.removeChild(stack.firstChild);
+      }
+
+      const card = document.createElement('div');
+      card.className = `em-popup-card theme-${esc(p.theme || 'info')}`;
+      card.title = 'Kapatmak için tıkla';
+      card.innerHTML = `
+        <div class="em-popup-top">
+          <span class="em-popup-title">${esc(p.title)}</span>
+          ${p.badge ? `<span class="em-popup-badge ${esc(p.badgeType || '')}">${esc(p.badge)}</span>` : ''}
         </div>
+        <div class="em-popup-text">${esc(p.text)}</div>
       `;
+      card.onclick = () => card.remove();
+      stack.appendChild(card);
 
-      bannerTimer = setTimeout(() => {
-        const el = document.getElementById('emActiveBanner');
-        if (el) el.classList.add('fade-out');
-        bannerTimer = setTimeout(() => {
-          if (slot) slot.innerHTML = '';
-        }, 360);
-      }, 3300);
+      const t1 = setTimeout(() => {
+        card.classList.add('fade-out');
+        const t2 = setTimeout(() => { if (card.parentNode) card.remove(); }, 360);
+        popupTimers.push(t2);
+      }, 4200);
+      popupTimers.push(t1);
+    }
+
+    function flushPendingPopups() {
+      if (state.matchId !== lastPopupMatchId) {
+        lastPopupMatchId = state.matchId;
+        lastSeenPopupSeq = 0;
+        clearPopupTimers();
+      }
+      if (!Array.isArray(state.popups) || !state.popups.length) return;
+      const unseen = state.popups.filter(p => p.seq > lastSeenPopupSeq);
+      if (!unseen.length) return;
+
+      lastSeenPopupSeq = unseen[unseen.length - 1].seq;
+      unseen.forEach((p, idx) => {
+        if (idx === 0) {
+          displaySinglePopup(p);
+        } else {
+          const t = setTimeout(() => { if (running) displaySinglePopup(p); }, idx * 240);
+          popupTimers.push(t);
+        }
+      });
     }
 
     function syncVisualPosFromState() {
@@ -1298,14 +1339,13 @@
         isAnimating = true;
         isDiceRolling = true;
 
-        // Hareket eden piyonun eski yerini koru, diğerlerini eşitle
         state.players.forEach(p => {
           visualPos[p.id] = (p.id === anim.playerId) ? anim.fromPos : p.pos;
         });
 
         renderAll();
 
-        // 1. Aşama: Zar sallanma animasyonu (520ms)
+        // 1. Aşama: Zar sallanma animasyonu (500ms)
         const rollIv = setInterval(() => {
           if (!running) { clearInterval(rollIv); return; }
           visualDice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -1327,6 +1367,7 @@
           // 2. Aşama: Adım adım piyon yürüyüşü
           if (anim.type === 'walk' && anim.steps > 0) {
             let step = 0;
+            const stepDelay = anim.steps > 8 ? 115 : 135;
             const walkNext = () => {
               if (!running) return;
               step++;
@@ -1337,9 +1378,8 @@
               renderAll();
 
               if (step < anim.steps) {
-                animTimers.push(setTimeout(walkNext, 145));
+                animTimers.push(setTimeout(walkNext, stepDelay));
               } else {
-                // Varış karesinde kısa bekleme, ardından ışınlanma (Kodes/Başlangıç) varsa tamamla
                 const needsTeleport = (anim.finalPos !== undefined && anim.finalPos !== visualPos[anim.playerId]);
                 animTimers.push(setTimeout(() => {
                   if (!running) return;
@@ -1351,18 +1391,14 @@
                     lastSfxSeq = state.sfxSeq;
                     playEmlakSfx(state.sfxType);
                   }
-                  if (state.banner && state.banner.seq !== lastShownBannerSeq) {
-                    lastShownBannerSeq = state.banner.seq;
-                    showToastBanner(state.banner);
-                  }
+                  flushPendingPopups();
                   renderAll();
                   scheduleBotIfNeeded();
                 }, needsTeleport ? 340 : 140));
               }
             };
-            animTimers.push(setTimeout(walkNext, 160));
+            animTimers.push(setTimeout(walkNext, 150));
           } else {
-            // Sadece zar atışı (ör. kodeste çift atamadı)
             animTimers.push(setTimeout(() => {
               if (!running) return;
               syncVisualPosFromState();
@@ -1371,20 +1407,16 @@
                 lastSfxSeq = state.sfxSeq;
                 playEmlakSfx(state.sfxType);
               }
-              if (state.banner && state.banner.seq !== lastShownBannerSeq) {
-                lastShownBannerSeq = state.banner.seq;
-                showToastBanner(state.banner);
-              }
+              flushPendingPopups();
               renderAll();
               scheduleBotIfNeeded();
             }, 220));
           }
-        }, 520);
+        }, 500);
         animTimers.push(afterRoll);
         return;
       }
 
-      // Animasyonsuz anlık durum güncellemesi
       if (!isAnimating) {
         syncVisualPosFromState();
         visualDice = [state.dice[0], state.dice[1]];
@@ -1392,17 +1424,18 @@
           lastSfxSeq = state.sfxSeq;
           playEmlakSfx(state.sfxType);
         }
-        if (state.banner && state.banner.seq !== lastShownBannerSeq) {
-          lastShownBannerSeq = state.banner.seq;
-          showToastBanner(state.banner);
-        }
+        flushPendingPopups();
       }
       renderAll();
       scheduleBotIfNeeded();
     }
 
+    function getGroupCount(group) {
+      return BOARD_DEF.filter(t => t.group === group).length;
+    }
+
     function ownsFullGroup(playerId, group) {
-      if (!group || group === 'rail') return false;
+      if (!group || group === 'rail' || group === 'util') return false;
       const groupIndices = BOARD_DEF.filter(t => t.group === group).map(t => t.idx);
       return groupIndices.every(i => state.tiles[i].owner === playerId);
     }
@@ -1413,7 +1446,12 @@
       if (!st.owner) return 0;
       if (def.type === 'station') {
         const railCount = BOARD_DEF.filter(t => t.type === 'station' && state.tiles[t.idx].owner === st.owner).length;
-        return railCount >= 2 ? 90 : 35;
+        return 25 * Math.pow(2, Math.max(0, railCount - 1)); // 25, 50, 100, 200₺
+      }
+      if (def.type === 'util') {
+        const utilCount = BOARD_DEF.filter(t => t.type === 'util' && state.tiles[t.idx].owner === st.owner).length;
+        const diceSum = (state.dice[0] || 1) + (state.dice[1] || 1);
+        return diceSum * (utilCount >= 2 ? 12 : 5);
       }
       if (def.type === 'prop') {
         const mult = [1, 3, 5, 8, 12];
@@ -1425,6 +1463,10 @@
       return 0;
     }
 
+    function getMaxLoanCap() {
+      return Math.max(2500, (state.startMoney || 1500) * 2);
+    }
+
     function broadcastState() {
       sendEmlak({ action: 'state', state });
       handleStateArrival();
@@ -1434,8 +1476,12 @@
       pruneLobby();
       clearBotTimer();
       clearAnimTimers();
+      clearPopupTimers();
       isHost = true;
       currentMatchId = 'em_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+      const moneySel = document.getElementById('emStartMoneySelect');
+      const startMoney = moneySel ? Number(moneySel.value) || 1500 : 1500;
       const rateSel = document.getElementById('emInterestSelect');
       const rate = rateSel ? Number(rateSel.value) || 10 : 10;
 
@@ -1450,13 +1496,15 @@
       }
 
       lastPlayedAnimSeq = 0;
-      lastShownBannerSeq = 0;
+      lastPopupMatchId = null;
+      lastSeenPopupSeq = 0;
       lastSfxSeq = 0;
 
       state = {
         status: 'playing',
         matchId: currentMatchId,
         hostId: EXTRA_CLIENT_ID,
+        startMoney,
         interestRate: rate,
         players: list.map((p, i) => ({
           id: p.id,
@@ -1464,7 +1512,7 @@
           isBot: !!p.isBot,
           color: P_COLORS[i % P_COLORS.length],
           pos: 0,
-          money: 1500,
+          money: startMoney,
           loan: 0,
           loanPasses: 0,
           jailTurns: 0,
@@ -1476,21 +1524,24 @@
         dice: [1, 1],
         doublesCount: 0,
         canRollAgain: false,
-        parkPot: 100,
+        parkPot: 150,
         winnerName: null,
-        log: [`🎉 ${getMyName()} oyunu başlattı! Kredi Faizi: %${rate} • Sıra: ${list[0].name}`],
+        log: [`🎉 ${getMyName()} 40 kareli haritayı başlattı! Başlangıç: ${startMoney}₺ • Faiz: %${rate}`],
         sfxSeq: 1,
         sfxType: 'coin',
         animSeq: 0,
         lastAnim: null,
-        bannerSeq: 1,
-        banner: {
-          seq: 1,
-          title: '🏙️ EMLAK KRALI BAŞLADI!',
-          text: `Kredi faiz oranı: Tur başı %${rate}. İlk sıra ${list[0].name} oyuncusunda!`,
-          theme: 'gold'
-        }
+        popupSeq: 0,
+        popups: []
       };
+
+      pushPopup(
+        '🏙️ EMLAK KRALI BAŞLADI!',
+        `Başlangıç Parası: ${startMoney}₺ • Kredi Faizi: %${rate}. İlk zar ${list[0].name} oyuncusunda!`,
+        'gold',
+        `${startMoney}₺`,
+        'pos'
+      );
 
       broadcastState();
     }
@@ -1505,7 +1556,7 @@
         state.status = 'finished';
         state.winnerName = alive[0] ? alive[0].name : null;
         pushLog(`👑 ${state.winnerName || 'Kimse'} EMLAK KRALI OLDU!`);
-        setBanner('👑 EMLAK KRALI BELLİ OLDU!', `${state.winnerName || 'Kimse'} masadaki herkesi eleyip oyunu kazandı!`, 'gold');
+        pushPopup('👑 EMLAK KRALI BELLİ OLDU!', `${state.winnerName || 'Kimse'} tüm rakiplerini eleyip oyunu kazandı!`, 'gold', 'ŞAMPİYON', 'pos');
         triggerSfx('win');
         return;
       }
@@ -1530,7 +1581,7 @@
         if (t.owner === p.id) { t.owner = null; t.houses = 0; }
       });
       pushLog(`💀 ${p.name} ${reasonText}`);
-      setBanner('💀 İFLAS!', `${p.name} ${reasonText}`, 'danger');
+      pushPopup('💀 İFLAS BİLDİRİMİ!', `${p.name} ${reasonText}`, 'danger', 'ELENDİ', 'neg');
       triggerSfx('bad');
 
       const alive = state.players.filter(x => !x.bankrupt);
@@ -1538,7 +1589,7 @@
         state.status = 'finished';
         state.winnerName = alive[0] ? alive[0].name : null;
         pushLog(`👑 ${state.winnerName} SON KALAN OLARAK OYUNU KAZANDI!`);
-        setBanner('👑 OYUN BİTTİ!', `${state.winnerName} Emlak Kralı oldu!`, 'gold');
+        pushPopup('👑 OYUN BİTTİ!', `${state.winnerName} Emlak Kralı oldu!`, 'gold', 'KAZANAN', 'pos');
         triggerSfx('win');
       } else if (currentPlayer().id === p.id) {
         advanceTurn();
@@ -1551,26 +1602,27 @@
     }
 
     function canTakeLoanAmount(p, amount) {
-      return p.loanPasses < 3 && (p.loan + amount) <= MAX_LOAN_CAP;
+      return p.loanPasses < 3 && (p.loan + amount) <= getMaxLoanCap();
     }
 
     function checkDebtOrContinue(p) {
       if (p.money >= 0) return false;
-      // Para 0'ın altına düştü -> direkt elenmek yerine Kredi / Satış kurtarma aşamasına gir
       state.phase = 'debt';
       pushLog(`⚠️ ${p.name} eksi bakiyede (${p.money}₺)! Bankadan kredi çekebilir veya mülk satabilir.`);
-      setBanner(
-        '⚠️ NAKİT BİTTİ — BANKA KREDİSİ!',
-        `${p.name} ${Math.abs(p.money)}₺ açıkta! Bankadan kredi çekebilir veya mülk satabilir.`,
-        'danger'
+      pushPopup(
+        '⚠️ NAKİT TÜKENDİ — KREDİ ŞANSI!',
+        `${p.name} ${Math.abs(p.money)}₺ açıkta kaldı! Bankadan kredi çekebilir veya mülk satabilir.`,
+        'danger',
+        `${p.money}₺`,
+        'neg'
       );
       return true;
     }
 
-    // Başlangıçtan geçerken maaş + kredi 3 geçiş kontrolü
     function handlePassStart(p) {
       p.money += 200;
       pushLog(`🏁 ${p.name} Başlangıçtan geçti (+200₺)!`);
+      pushPopup('🏁 BAŞLANGIÇ MAAŞI', `${p.name} Başlangıç karesinden geçti ve maaşını aldı!`, 'money', '+200₺', 'pos');
 
       if (p.loan > 0) {
         p.loanPasses++;
@@ -1581,20 +1633,22 @@
             p.loan = 0;
             p.loanPasses = 0;
             pushLog(`✅ ${p.name} 3. Başlangıç geçişinde ${paid}₺ kredisini ödeyip kurtuldu!`);
-            setBanner('✅ KREDİ SON ANDA ÖDENDİ!', `${p.name} 3. geçişte ${paid}₺ banka borcunu kapattı!`, 'gold');
+            pushPopup('✅ KREDİ SON GEÇİŞTE ÖDENDİ!', `${p.name} 3. Başlangıç geçişinde banka borcunu kapattı.`, 'gold', `-${paid}₺`, 'neg');
             triggerSfx('coin');
             return false;
           } else {
             const owed = p.loan;
             forceBankruptcy(p, `3. Başlangıç geçişinde ${owed}₺ kredisini ödeyemedi ve BATTI!`);
-            return true; // battı
+            return true;
           }
         } else {
           pushLog(`🏦 ${p.name} kredi vadesi: ${p.loanPasses}/3 Başlangıç geçişi (Borç: ${p.loan}₺)`);
-          setBanner(
-            `🏦 KREDİ UYARISI (${p.loanPasses}/3)`,
-            `${p.name} Başlangıçtan geçti! Kalan kredi borcu: ${p.loan}₺. 3. geçişte ödenmezse iflas!`,
-            'chance'
+          pushPopup(
+            `🏦 KREDİ VADE UYARISI (${p.loanPasses}/3)`,
+            `${p.name} Başlangıçtan geçti! Kalan borç: ${p.loan}₺. 3. geçişte ödenmezse iflas!`,
+            'chance',
+            `Borç: ${p.loan}₺`,
+            'neg'
           );
         }
       }
@@ -1614,24 +1668,24 @@
       } else if (def.type === 'park') {
         const gain = state.parkPot;
         p.money += gain;
-        state.parkPot = 50;
+        state.parkPot = 100;
         pushLog(`🅿️ ${p.name} Serbest Park havuzundan +${gain}₺ kaptı!`);
-        setBanner('🅿️ SERBEST PARK İKRAMİYESİ!', `${p.name} vergi havuzunda biriken +${gain}₺'yi kaptı!`, 'gold');
+        pushPopup('🅿️ SERBEST PARK İKRAMİYESİ!', `${p.name} vergi havuzunda biriken tüm parayı topladı!`, 'gold', `+${gain}₺`, 'pos');
         triggerSfx('coin');
         state.phase = 'end';
       } else if (def.type === 'gotojail') {
-        p.pos = 6;
+        p.pos = JAIL_POS;
         p.jailTurns = 3;
         state.canRollAgain = false;
         pushLog(`🚨 ${p.name} Kodese gönderildi!`);
-        setBanner('🚨 KODESE GİRDİN!', `${p.name} doğrudan Kodese gönderildi! (3 tur veya 50₺ kefalet)`, 'danger');
+        pushPopup('🚨 KODESE GİRDİN!', `${p.name} doğrudan Kodese gönderildi! (3 tur veya 50₺ kefalet)`, 'danger', 'KODES', 'neg');
         triggerSfx('bad');
         state.phase = 'end';
       } else if (def.type === 'tax') {
         p.money -= def.amount;
         state.parkPot += def.amount;
         pushLog(`💸 ${p.name} ${def.amount}₺ ${def.name} ödedi.`);
-        setBanner(`💸 ${def.name.toUpperCase()}`, `${p.name} vergi havuzuna ${def.amount}₺ ödedi.`, 'danger');
+        pushPopup(`💸 ${def.name.toUpperCase()}`, `${p.name} vergi havuzuna ${def.amount}₺ vergi ödedi.`, 'danger', `-${def.amount}₺`, 'neg');
         triggerSfx('bad');
         if (!checkDebtOrContinue(p)) state.phase = 'end';
       } else if (def.type === 'chance' || def.type === 'chest') {
@@ -1640,54 +1694,62 @@
         const title = isChance ? '🎲 ŞANS KARTI!' : '📦 HAZİNE SANDIĞI!';
         const theme = isChance ? 'chance' : 'chest';
         pushLog(`🃏 ${p.name}: ${card.text}`);
-        setBanner(title, `${p.name}: ${card.text}`, theme);
 
         if (card.money) {
           p.money += card.money;
+          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${card.money}₺`, 'pos');
           triggerSfx('coin');
           state.phase = 'end';
         } else if (card.tax) {
           p.money -= card.tax;
           state.parkPot += card.tax;
+          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${card.tax}₺`, 'neg');
           triggerSfx('bad');
           if (!checkDebtOrContinue(p)) state.phase = 'end';
         } else if (card.goStart) {
           p.pos = 0;
+          pushPopup(title, `${p.name}: ${card.text}`, theme, 'BAŞLANGIÇ', 'pos');
           const defaulted = handlePassStart(p);
           if (!defaulted) {
             triggerSfx('coin');
             state.phase = 'end';
           }
         } else if (card.goJail) {
-          p.pos = 6;
+          p.pos = JAIL_POS;
           p.jailTurns = 3;
           state.canRollAgain = false;
-          setBanner('🚨 KODESE DÜŞTÜN!', `${p.name}: ${card.text}`, 'danger');
+          pushPopup('🚨 KODESE DÜŞTÜN!', `${p.name}: ${card.text}`, 'danger', 'KODES', 'neg');
           triggerSfx('bad');
           state.phase = 'end';
         } else if (card.collectEach) {
+          let totalGot = 0;
           state.players.forEach(o => {
             if (!o.bankrupt && o.id !== p.id) {
               const pay = Math.min(Math.max(0, o.money), card.collectEach);
               o.money -= pay;
               p.money += pay;
+              totalGot += pay;
             }
           });
+          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${totalGot}₺`, 'pos');
           triggerSfx('coin');
           state.phase = 'end';
         } else if (card.payEach) {
+          let totalPaid = 0;
           state.players.forEach(o => {
             if (!o.bankrupt && o.id !== p.id) {
               p.money -= card.payEach;
               o.money += card.payEach;
+              totalPaid += card.payEach;
             }
           });
+          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${totalPaid}₺`, 'neg');
           triggerSfx('bad');
           if (!checkDebtOrContinue(p)) state.phase = 'end';
         } else {
           state.phase = 'end';
         }
-      } else if (def.type === 'prop' || def.type === 'station') {
+      } else if (def.type === 'prop' || def.type === 'station' || def.type === 'util') {
         if (!st.owner) {
           state.phase = 'buy';
           pushLog(`🏷️ ${p.name}, ${def.name} karesine geldi (${def.price}₺).`);
@@ -1700,7 +1762,13 @@
           p.money -= rent;
           if (owner && !owner.bankrupt) owner.money += rent;
           pushLog(`💰 ${p.name}, ${owner ? owner.name : 'sahibine'} ${def.name} kirası olarak ${rent}₺ ödedi!`);
-          setBanner('💰 KİRA ÖDENDİ!', `${p.name} → ${owner ? owner.name : 'Sahibi'}: ${def.name} için ${rent}₺ kira.`, 'danger');
+          pushPopup(
+            '💰 KİRA ÖDEMESİ!',
+            `${p.name} → ${owner ? owner.name : 'Sahibi'}: ${def.name} kirası kesildi.`,
+            'danger',
+            `-${rent}₺`,
+            'neg'
+          );
           triggerSfx('bad');
           if (!checkDebtOrContinue(p)) state.phase = 'end';
         }
@@ -1718,7 +1786,7 @@
           state.parkPot += 50;
           p.jailTurns = 0;
           pushLog(`🔓 ${p.name} 50₺ kefalet ödeyerek Kodesten çıktı!`);
-          setBanner('🔓 KEFALET ÖDENDİ', `${p.name} 50₺ ödeyerek Kodesten çıktı!`, 'gold');
+          pushPopup('🔓 KEFALET ÖDENDİ', `${p.name} kefalet ödeyerek Kodesten çıktı!`, 'gold', '-50₺', 'neg');
           triggerSfx('coin');
           broadcastState();
         }
@@ -1728,11 +1796,18 @@
       if (cmd === 'roll' && (state.phase === 'roll' || (state.phase === 'end' && state.canRollAgain))) {
         const isStartOfTurnRoll = (state.phase === 'roll');
 
-        // Kullanıcı roundu başına (aynı kişi tekrar zar atınca) kredi faizi işler
+        // Kullanıcı roundu başına (aynı kişi tekrar zar atınca) faiz işler
         if (isStartOfTurnRoll && p.loan > 0) {
           const interest = Math.max(1, Math.round(p.loan * (state.interestRate / 100)));
           p.loan += interest;
           pushLog(`📈 ${p.name} tur faizi (+%${state.interestRate}): +${interest}₺ → Toplam borç: ${p.loan}₺`);
+          pushPopup(
+            `📈 KREDİ FAİZİ İŞLEDİ (%${state.interestRate})`,
+            `${p.name} oyuncusunun banka borcu +${interest}₺ arttı (Toplam borç: ${p.loan}₺).`,
+            'chance',
+            `+${interest}₺ Borç`,
+            'neg'
+          );
         }
 
         const d1 = 1 + Math.floor(Math.random() * 6);
@@ -1748,12 +1823,14 @@
           if (isDouble) {
             p.jailTurns = 0;
             pushLog(`🎲 ${p.name} çift attı (${d1}+${d2}) ve Kodesten kurtuldu!`);
+            pushPopup('🔓 ÇİFT ZARLA ÖZGÜRLÜK!', `${p.name} çift attı (${d1}+${d2}) ve Kodesten çıktı!`, 'money', 'ÇİFT!', 'pos');
           } else {
             p.jailTurns--;
             if (p.jailTurns === 0) {
               p.money -= 50;
               state.parkPot += 50;
               pushLog(`🔓 ${p.name} 3 tur dolduğu için 50₺ ödeyip çıktı (${d1}+${d2}).`);
+              pushPopup('🔓 KODES CEZASI BİTTİ', `${p.name} 3 tur dolduğu için 50₺ ceza ödeyip çıktı.`, 'chance', '-50₺', 'neg');
               if (checkDebtOrContinue(p)) {
                 state.animSeq++;
                 state.lastAnim = { seq: state.animSeq, type: 'dice_only', playerId: p.id, fromPos: oldPos, steps: 0, finalPos: p.pos, dice: [d1, d2] };
@@ -1762,7 +1839,7 @@
               }
             } else {
               pushLog(`🚓 ${p.name} çift atamadı (${d1}+${d2}), Kodes devam (${p.jailTurns} tur).`);
-              setBanner('🚓 KODESTE KALDI', `${p.name} çift atamadı (${d1}+${d2}). Kalan: ${p.jailTurns} tur.`, 'danger');
+              pushPopup('🚓 KODESTE KALDI', `${p.name} çift atamadı (${d1}+${d2}). Kalan süre: ${p.jailTurns} tur.`, 'danger', `${p.jailTurns} Tur`, 'neg');
               state.phase = 'end';
               state.animSeq++;
               state.lastAnim = { seq: state.animSeq, type: 'dice_only', playerId: p.id, fromPos: oldPos, steps: 0, finalPos: p.pos, dice: [d1, d2] };
@@ -1773,14 +1850,14 @@
         } else if (isDouble) {
           state.doublesCount++;
           if (state.doublesCount >= 3) {
-            p.pos = 6;
+            p.pos = JAIL_POS;
             p.jailTurns = 3;
             pushLog(`🚨 ${p.name} üst üste 3 çift attı ve Kodese girdi!`);
-            setBanner('🚨 3 KEZ ÇİFT ZAR — KODES!', `${p.name} üst üste 3 çift attığı için Kodese girdi!`, 'danger');
+            pushPopup('🚨 3 KEZ ÇİFT ZAR — KODES!', `${p.name} üst üste 3 çift attığı için doğrudan Kodese girdi!`, 'danger', 'KODES', 'neg');
             triggerSfx('bad');
             state.phase = 'end';
             state.animSeq++;
-            state.lastAnim = { seq: state.animSeq, type: 'dice_only', playerId: p.id, fromPos: oldPos, steps: 0, finalPos: 6, dice: [d1, d2] };
+            state.lastAnim = { seq: state.animSeq, type: 'dice_only', playerId: p.id, fromPos: oldPos, steps: 0, finalPos: JAIL_POS, dice: [d1, d2] };
             broadcastState();
             return;
           }
@@ -1822,6 +1899,7 @@
           p.money -= def.price;
           st.owner = p.id;
           pushLog(`🏠 ${p.name}, ${def.name} mülkünü ${def.price}₺'ye satın aldı!`);
+          pushPopup('🏠 YENİ TAPU ALINDI!', `${p.name}, ${def.name} mülkünü satın aldı.`, 'chest', `-${def.price}₺`, 'neg');
           triggerSfx('coin');
           state.phase = 'end';
           broadcastState();
@@ -1842,15 +1920,15 @@
           p.money += amount;
           p.loan += amount;
           pushLog(`🏦 ${p.name} bankadan ${amount}₺ kredi çekti! (Toplam borç: ${p.loan}₺, Faiz: %${state.interestRate})`);
-          setBanner(
+          pushPopup(
             '🏦 BANKA KREDİSİ ÇEKİLDİ!',
-            `${p.name} ${amount}₺ kredi aldı! Tur başı %${state.interestRate} faiz işler (Vade: ${p.loanPasses}/3 geçiş).`,
-            'gold'
+            `${p.name} kredi aldı (Tur başı %${state.interestRate} faiz • Vade: ${p.loanPasses}/3 geçiş).`,
+            'gold',
+            `+${amount}₺`,
+            'pos'
           );
           triggerSfx('coin');
-          if (state.phase === 'debt' && p.money >= 0) {
-            state.phase = 'end';
-          }
+          if (state.phase === 'debt' && p.money >= 0) state.phase = 'end';
           broadcastState();
         }
         return;
@@ -1865,9 +1943,10 @@
             p.loan = 0;
             p.loanPasses = 0;
             pushLog(`✅ ${p.name} banka kredisini tamamen kapattı (-${reqAmt}₺)!`);
-            setBanner('✅ BORÇ TEMİZLENDİ!', `${p.name} tüm banka kredisini ödeyip kapattı!`, 'gold');
+            pushPopup('✅ KREDİ KAPATILDI!', `${p.name} tüm banka borcunu ödeyip sıfırladı!`, 'money', `-${reqAmt}₺`, 'pos');
           } else {
             pushLog(`💳 ${p.name} krediden ${reqAmt}₺ ödedi (Kalan borç: ${p.loan}₺).`);
+            pushPopup('💳 KREDİ TAKSİDİ ÖDENDİ', `${p.name} borcundan ${reqAmt}₺ ödedi (Kalan: ${p.loan}₺).`, 'chest', `-${reqAmt}₺`, 'neg');
           }
           triggerSfx('coin');
           broadcastState();
@@ -1889,6 +1968,7 @@
           st.houses++;
           const label = st.houses === 4 ? '🏨 OTEL' : `🏠 ${st.houses}. Ev`;
           pushLog(`🏗️ ${p.name}, ${def.name} üzerine ${label} dikti (-${def.houseCost}₺)!`);
+          pushPopup('🏗️ İNŞAAT TAMAMLANDI!', `${p.name}, ${def.name} üzerine ${label} dikti!`, 'gold', `-${def.houseCost}₺`, 'neg');
           triggerSfx('coin');
           broadcastState();
         }
@@ -1904,10 +1984,9 @@
           st.owner = null;
           st.houses = 0;
           pushLog(`💵 ${p.name}, ${def.name} tapusunu bankaya sattı (+${refund}₺).`);
+          pushPopup('💵 TAPU SATILDI', `${p.name}, ${def.name} mülkünü bankaya sattı.`, 'chance', `+${refund}₺`, 'pos');
           triggerSfx('coin');
-          if (state.phase === 'debt' && p.money >= 0) {
-            state.phase = 'end';
-          }
+          if (state.phase === 'debt' && p.money >= 0) state.phase = 'end';
           broadcastState();
         }
         return;
@@ -1958,7 +2037,7 @@
           }
         } else if (state.phase === 'buy') {
           const def = BOARD_DEF[cur.pos];
-          if (cur.money - def.price >= 160 && cur.loan === 0) executeHostCmd(cur.id, 'buy');
+          if (cur.money - def.price >= 180 && cur.loan === 0) executeHostCmd(cur.id, 'buy');
           else executeHostCmd(cur.id, 'pass');
         } else if (state.phase === 'end') {
           if (cur.loan > 0 && cur.money >= cur.loan + 150) {
@@ -1967,7 +2046,7 @@
           }
           const upgradable = state.tiles.find(t => {
             const d = BOARD_DEF[t.idx];
-            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && cur.money >= d.houseCost + 240 && cur.loan === 0;
+            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && cur.money >= d.houseCost + 250 && cur.loan === 0;
           });
           if (upgradable) {
             executeHostCmd(cur.id, 'build', upgradable.idx);
@@ -1995,6 +2074,7 @@
       } else if (payload.action === 'abort') {
         if (payload.matchId === currentMatchId && !isHost) {
           clearAnimTimers();
+          clearPopupTimers();
           state.status = 'lobby';
           pushLog('⚠️ Masa kurucusu ayrıldı. Yeni oyun başlatabilirsiniz.');
           renderAll();
@@ -2023,7 +2103,7 @@
       const curP = state.status === 'playing' ? currentPlayer() : null;
       const isMyTurn = curP && curP.id === EXTRA_CLIENT_ID && !isAnimating;
 
-      if (def.type !== 'prop' && def.type !== 'station') {
+      if (def.type !== 'prop' && def.type !== 'station' && def.type !== 'util') {
         box.innerHTML = `
           <div style="font-weight:700; color:#fde047; margin-bottom:4px;">${def.icon || ''} ${def.name}</div>
           <div>${def.desc || (def.amount ? `Bu kareye gelen ${def.amount}₺ vergi öder.` : '')}</div>
@@ -2032,14 +2112,24 @@
       }
 
       const grp = GROUPS[def.group];
-      const curRent = st.owner ? calcRent(selectedTile) : def.rent;
       const fullSet = st.owner ? ownsFullGroup(st.owner, def.group) : false;
       const canBuild = isMyTurn && state.phase !== 'debt' && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && fullSet && st.houses < 4 && curP.money >= def.houseCost;
       const canSell = isMyTurn && st.owner === EXTRA_CLIENT_ID;
 
+      let rentDisplay = '';
+      if (def.type === 'util') {
+        rentDisplay = 'Zar × 5₺ (2 kurum: ×12₺)';
+      } else if (def.type === 'station') {
+        rentDisplay = st.owner ? `${calcRent(selectedTile)}₺ (25/50/100/200₺)` : '25 / 50 / 100 / 200₺';
+      } else {
+        rentDisplay = `${st.owner ? calcRent(selectedTile) : def.rent}₺`;
+      }
+
       const housesText = def.type === 'prop'
         ? (st.houses === 4 ? '🏨 Otel (Maks)' : (st.houses > 0 ? '🏠'.repeat(st.houses) : 'Ev yok'))
-        : 'İstasyon (2 gar = 90₺ kira)';
+        : (def.type === 'station' ? 'Tren Garı (4 gar = 200₺)' : 'Kamu Kurumu');
+
+      const neededCount = def.type === 'prop' ? getGroupCount(def.group) : 0;
 
       box.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; margin-bottom:5px;">
@@ -2047,10 +2137,10 @@
           <b style="color:#f8fafc; font-size:13px;">${def.name}</b>
           <span style="font-size:10px; color:#94a3b8;">(${grp.name})</span>
         </div>
-        <div>💰 Fiyat: <b>${def.price}₺</b> • 🧾 Güncel Kira: <b style="color:#34d399;">${curRent}₺</b></div>
+        <div>💰 Fiyat: <b>${def.price}₺</b> • 🧾 Kira: <b style="color:#34d399;">${rentDisplay}</b></div>
         <div>👤 Sahibi: <b style="color:${owner ? owner.color : '#94a3b8'};">${owner ? esc(owner.name) : 'Banka (Satılık)'}</b></div>
         <div>🏗️ Yapı: <b>${housesText}</b></div>
-        ${def.type === 'prop' ? `<div style="font-size:10.5px; color:#94a3b8;">Ev ücreti: ${def.houseCost}₺ (Aynı renkten 2 tapuyu alınca açılır!)</div>` : ''}
+        ${def.type === 'prop' ? `<div style="font-size:10.5px; color:#94a3b8;">Ev ücreti: ${def.houseCost}₺ (Aynı renkten ${neededCount} tapuyu toplayınca açılır!)</div>` : ''}
         <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
           ${canBuild ? `<button style="background:#059669; padding:5px 9px; font-size:11px; flex:1;" id="btnEmBuild">🏗️ ${st.houses === 3 ? 'Otel Dik' : 'Ev Kur'} (${def.houseCost}₺)</button>` : ''}
           ${canSell ? `<button style="background:#b91c1c; padding:5px 9px; font-size:11px;" id="btnEmSell">💵 Sat</button>` : ''}
@@ -2074,7 +2164,6 @@
         ? `${lobby.size} kişi lobide`
         : `${state.players.filter(p => !p.bankrupt).length}/${state.players.length} aktif`;
 
-      // Sağ Oyuncu Listesi (Bakiye + Kredi & 3 Geçiş Sayacı)
       if (state.status === 'lobby') {
         playersEl.innerHTML = Array.from(lobby.values()).map((p, i) => `
           <div class="em-player-row">
@@ -2109,7 +2198,7 @@
         `).join('');
       }
 
-      // 24 Kareli Masa Tahtası
+      // 40 Kareli Tahta Çizimi
       boardEl.innerHTML = '';
       const curP = state.status === 'playing' ? currentPlayer() : null;
       const isMyTurn = curP && curP.id === EXTRA_CLIENT_ID;
@@ -2117,11 +2206,13 @@
       BOARD_DEF.forEach(def => {
         const st = state.tiles[def.idx];
         const pos = tileGridPos(def.idx);
+        const isCorner = (def.idx % 10 === 0);
         const owner = st.owner ? state.players.find(p => p.id === st.owner) : null;
         const canUp = isMyTurn && !isAnimating && state.phase !== 'debt' && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && ownsFullGroup(EXTRA_CLIENT_ID, def.group) && st.houses < 4 && curP.money >= def.houseCost;
 
         const tile = document.createElement('div');
         tile.className = 'em-tile' +
+          (isCorner ? ' corner' : '') +
           (selectedTile === def.idx ? ' selected' : '') +
           (canUp ? ' upgradable' : '') +
           (glowTileIdx === def.idx ? ' step-glow' : '');
@@ -2129,8 +2220,8 @@
         tile.style.gridColumn = pos.col;
         tile.onclick = () => { selectedTile = def.idx; renderAll(); };
 
-        const barColor = def.group ? GROUPS[def.group].color : '#334155';
-        const houseBadge = st.houses === 4 ? '🏨' : (st.houses > 0 ? '🏠'.repeat(st.houses) : '');
+        const barColor = def.group ? GROUPS[def.group].color : (isCorner ? '#1d4ed8' : '#334155');
+        const houseBadge = st.houses === 4 ? '🏨' : (st.houses > 0 ? `🏠×${st.houses}` : '');
         const subText = def.price ? `${def.price}₺` : (def.amount ? `-${def.amount}₺` : '');
 
         const tokensHere = state.players
@@ -2142,7 +2233,7 @@
           <div class="em-bar" style="background:${barColor};">${houseBadge}</div>
           ${owner ? `<span class="em-owner-dot" style="background:${owner.color};" title="Sahibi: ${esc(owner.name)}"></span>` : ''}
           <div class="em-tile-body">
-            ${def.icon ? `<div style="font-size:14px; line-height:1;">${def.icon}</div>` : ''}
+            ${def.icon ? `<div style="font-size:11px; line-height:1;">${def.icon}</div>` : ''}
             <div class="em-name">${def.name}</div>
             ${subText ? `<div class="em-price">${subText}</div>` : ''}
           </div>
@@ -2151,26 +2242,26 @@
         boardEl.appendChild(tile);
       });
 
-      // Orta Kontrol Alanı
+      // 11x11 Orta Kontrol Paneli
       const center = document.createElement('div');
       center.className = 'em-center';
 
       let actionHtml = '';
       if (state.status === 'lobby') {
-        actionHtml = `<div style="font-size:12px; color:#cbd5e1; text-align:center;">Yukarıdan <b>Faiz Oranını</b> seçip <b>Online Başlat</b> veya <b>Botlarla Başlat</b> butonuna bas!</div>`;
+        actionHtml = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center;">Yukarıdan <b>Başlangıç Parasını</b> ve <b>Faiz Oranını</b> seçip <b>Online Başlat</b> veya <b>Botlarla Başlat</b> butonuna bas!</div>`;
       } else if (state.status === 'finished') {
-        actionHtml = `<div style="font-size:16px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
+        actionHtml = `<div style="font-size:18px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
       } else if (isAnimating) {
-        actionHtml = `<div style="font-size:12px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> hamlesi oynatılıyor...</div>`;
+        actionHtml = `<div style="font-size:12.5px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
       } else if (isMyTurn) {
         if (state.phase === 'debt') {
           const minLoan = getMinLoanNeeded(curP);
-          const bigLoan = minLoan + 300;
+          const bigLoan = minLoan + 400;
           const canMin = canTakeLoanAmount(curP, minLoan);
           const canBig = canTakeLoanAmount(curP, bigLoan);
           actionHtml = `
             <div class="em-debt-alert">
-              ⚠️ <b>${Math.abs(curP.money)}₺</b> açığın var! Kredi çek (Faiz: %${state.interestRate}) veya kendi mülküne tıklayıp sat.
+              ⚠️ <b>${Math.abs(curP.money)}₺</b> açığın var! Kredi çek (Faiz: %${state.interestRate}) veya mülküne tıklayıp sat.
             </div>
             ${canMin ? `<button style="background:#059669;" id="actLoanMin">🏦 Kredi Çek (${minLoan}₺)</button>` : ''}
             ${canBig ? `<button style="background:#2563eb;" id="actLoanBig">🏦 Büyük Kredi (${bigLoan}₺)</button>` : ''}
@@ -2208,7 +2299,7 @@
           }
         }
       } else {
-        actionHtml = `<div style="font-size:12px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
+        actionHtml = `<div style="font-size:12.5px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
       }
 
       const d1Face = DICE_FACES[(visualDice[0] || 1) - 1] || '⚀';
@@ -2217,18 +2308,19 @@
 
       center.innerHTML = `
         <div class="em-center-top">
-          <div style="font-size:12px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
-            ${state.status === 'playing' ? `🎯 Sıra: ${esc(curP.name)}` : '🏙️ EMLAK KRALI'}
+          <div style="font-size:13px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
+            ${state.status === 'playing' ? `🎯 Sıra: ${esc(curP.name)}` : '🏙️ EMLAK KRALI (40 KARE)'}
           </div>
-          <div style="display:flex; gap:5px; align-items:center;">
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#93c5fd;">🏦 %${state.interestRate}</span>
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#fde047;">🅿️ ${state.parkPot}₺</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#34d399;">💵 ${state.startMoney}₺</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#93c5fd;">🏦 %${state.interestRate}</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#fde047;">🅿️ Havuz: ${state.parkPot}₺</span>
           </div>
         </div>
 
         <div class="em-dice-row">
           <div class="em-die ${dieCls}" id="emDie1">${d1Face}</div>
-          <div style="font-size:16px; font-weight:800; color:#94a3b8;">+</div>
+          <div style="font-size:18px; font-weight:800; color:#94a3b8;">+</div>
           <div class="em-die ${dieCls}" id="emDie2">${d2Face}</div>
         </div>
 
@@ -2252,7 +2344,7 @@
       if (curP) {
         const minL = getMinLoanNeeded(curP);
         bind('actLoanMin', () => dispatchCmd('take_loan', minL));
-        bind('actLoanBig', () => dispatchCmd('take_loan', minL + 300));
+        bind('actLoanBig', () => dispatchCmd('take_loan', minL + 400));
       }
 
       renderInspector();
@@ -2272,7 +2364,7 @@
       running = false;
       clearBotTimer();
       clearAnimTimers();
-      if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+      clearPopupTimers();
       clearInterval(presenceTimer);
       if (isHost && state.status === 'playing') {
         sendEmlak({ action: 'abort', matchId: currentMatchId });
