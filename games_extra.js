@@ -1,8 +1,8 @@
 (function () {
-  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + BÜYÜK 40 KARELİ 3D EMLAK KRALI) ===
-  if (!document.getElementById('bizimses-extra-v10-css')) {
+  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + 40 KARELİ 3D EMLAK KRALI + PARA GRAFİĞİ) ===
+  if (!document.getElementById('bizimses-extra-v11-css')) {
     const st = document.createElement('style');
-    st.id = 'bizimses-extra-v10-css';
+    st.id = 'bizimses-extra-v11-css';
     st.textContent = `
       /* MAYIN TARLASI */
       .ms-toolbar {
@@ -44,14 +44,14 @@
       .em-settings-bar {
         width: 100%;
         display: flex;
-        gap: 8px;
+        gap: 7px;
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
         background: #1e293b;
         border: 1px solid #334155;
         border-radius: 10px;
-        padding: 8px 12px;
+        padding: 8px 10px;
         margin-bottom: 10px;
       }
       .em-setting-chip {
@@ -67,7 +67,7 @@
       }
       .em-setting-chip:focus-within { border-color: #3b82f6; }
       .em-setting-chip input {
-        width: 60px;
+        width: 58px;
         margin: 0;
         padding: 2px 3px;
         border: none;
@@ -78,7 +78,7 @@
         text-align: right;
         outline: none;
       }
-      .em-setting-chip.pct input { width: 46px; }
+      .em-setting-chip.pct input { width: 44px; }
       .em-goals-pill {
         font-size: 11px;
         color: #cbd5e1;
@@ -307,6 +307,82 @@
       .em-popup-badge.pos { background: #059669; color: #ecfdf5; }
       .em-popup-badge.neg { background: #dc2626; color: #fef2f2; }
       .em-popup-text { font-size: 12.5px; color: #f8fafc; line-height: 1.4; }
+
+      /* OYUN SONU PARA GRAFİĞİ MODALI */
+      #emChartModal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        background: rgba(2, 6, 23, 0.85);
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      #emChartModal.open { display: flex; }
+      .em-chart-box {
+        width: 820px;
+        max-width: 96vw;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: #0f172a;
+        border: 2px solid #eab308;
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.8);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .em-chart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 10px;
+      }
+      .em-chart-canvas {
+        width: 100%;
+        height: 330px;
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        display: block;
+        cursor: crosshair;
+      }
+      .em-chart-hover {
+        min-height: 24px;
+        font-size: 12px;
+        color: #cbd5e1;
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 6px 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .em-chart-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 8px;
+      }
+      .em-stat-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 9px 11px;
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .em-stat-card.winner {
+        border-color: #eab308;
+        background: rgba(234, 179, 8, 0.12);
+      }
     `;
     document.head.appendChild(st);
   }
@@ -425,9 +501,9 @@
         <div>
           <div class="game-icon">🏙️</div>
           <h4>7. Online Emlak Kralı (3D)</h4>
-          <p>Büyük 40 kareli 3D tahta! Borçla alım, tur sonu ceza faizi, katlanan geçiş maaşı, pasif gelir ve 100.000₺ hedefi!</p>
+          <p>40 kareli 3D tahta! Borç/faiz, Şans-Hazine %0–%200 çarpanı, pasif gelir ve oyun sonu canlı para grafiği!</p>
         </div>
-        <span class="game-badge badge-p2p">🧊 3D Online Masa Oyunu</span>
+        <span class="game-badge badge-p2p">🧊 3D • 📊 Para Grafiği</span>
       `;
       grid.appendChild(emCard);
     };
@@ -755,7 +831,7 @@
   }
 
   // =========================================================================
-  // 7. OYUN: ONLINE EMLAK KRALI (BÜYÜK 40 KARE + 3D + BORÇ & PASİF GELİR EKONOMİSİ)
+  // 7. OYUN: ONLINE EMLAK KRALI (40 KARE + 3D + KART ORANI + PARA GRAFİĞİ)
   // =========================================================================
   function startEmlakGame() {
     const root = getContainer();
@@ -843,13 +919,13 @@
     const CARDS = [
       { text: 'Yılbaşı ikramiyesi kazandın!', money: 200 },
       { text: 'Borsadan kâr ettin!', money: 150 },
-      { text: 'Doğum günün! Her oyuncudan 40₺ hediye topla.', collectEach: 40 },
+      { text: 'Doğum günün! Her oyuncudan hediye topla.', collectEach: 40 },
       { text: 'Başlangıç karesine ışınlandın! (Geçiş maaşı & pasif gelir)', goStart: true },
       { text: 'Radara yakalandın! Hız cezası vergi havuzuna gider.', tax: 100 },
       { text: 'Emlak tadilat ve bakım masrafı çıktı!', tax: 120 },
       { text: 'Vergi kaçakçılığından Kodese düştün!', goJail: true },
       { text: 'Bankadan temettü ödemesi aldın!', money: 110 },
-      { text: 'Tayfaya yemek ısmarladın! Her oyuncuya 35₺ öde.', payEach: 35 },
+      { text: 'Tayfaya yemek ısmarladın! Her oyuncuya ödeme yap.', payEach: 35 },
       { text: 'Eski dostun borcunu faiziyle geri ödedi!', money: 130 },
       { text: 'Park cezası yedin!', tax: 75 },
       { text: 'Yatırım fonun tavan yaptı!', money: 180 }
@@ -904,6 +980,11 @@
           <input type="text" inputmode="decimal" id="emPassiveRateInput" value="2.25">
           <span>%</span>
         </div>
+        <div class="em-setting-chip pct" title="Şans ve Hazine kartlarından gelen para/ceza oranı (%0 - %200)">
+          <span>🃏 Şans/Hazine:</span>
+          <input type="text" inputmode="numeric" id="emCardRateInput" value="100">
+          <span>%</span>
+        </div>
         <div class="em-goals-pill">
           🏆 Kazanma: <b>100.000₺</b> • 💀 Kaybetme: <b>-10.000₺</b>
         </div>
@@ -932,6 +1013,22 @@
           </div>
         </div>
       </div>
+
+      <!-- OYUN SONU PARA GRAFİĞİ MODALI -->
+      <div id="emChartModal">
+        <div class="em-chart-box">
+          <div class="em-chart-head">
+            <div>
+              <div style="font-size:17px; font-weight:800; color:#fde047;" id="emChartTitle">📊 Oyun Sonu Para Grafiği</div>
+              <div style="font-size:12px; color:#94a3b8;" id="emChartSub">Tüm oyuncuların başlangıçtan bitişe para değişimi</div>
+            </div>
+            <button style="background:#334155; padding:6px 12px; font-size:12px;" id="emChartCloseBtn">✕ Kapat</button>
+          </div>
+          <canvas id="emChartCanvas" class="em-chart-canvas" width="760" height="330"></canvas>
+          <div class="em-chart-hover" id="emChartHover">💡 Fareyi grafiğin üzerinde gezdirerek her turdaki tam bakiyeleri inceleyebilirsin.</div>
+          <div class="em-chart-stats" id="emChartStats"></div>
+        </div>
+      </div>
     `;
 
     const lobby = new Map();
@@ -944,6 +1041,7 @@
     let lastPlayedAnimSeq = 0;
     let lastPopupMatchId = null;
     let lastSeenPopupSeq = 0;
+    let autoOpenedChartMatchId = null;
     let botTimer = null;
     let animTimers = [];
     let popupTimers = [];
@@ -972,6 +1070,7 @@
       interestRate: 10,
       passGrowthRate: 22.5,
       passiveRate: 2.25,
+      cardRate: 100,
       debtLimit: DEBT_LIMIT,
       winTarget: WIN_TARGET,
       players: [],
@@ -983,6 +1082,7 @@
       canRollAgain: false,
       parkPot: 150,
       winnerName: null,
+      moneyHistory: [],
       log: ['🏙️ Yukarıdaki başlangıç parası ve % oranlarını ayarlayıp oyunu başlat!'],
       sfxSeq: 0,
       sfxType: null,
@@ -1053,6 +1153,272 @@
         badgeType
       });
       if (state.popups.length > 16) state.popups.shift();
+    }
+
+    // === PARA GEÇMİŞİ KAYDI VE GRAFİK ÇİZİMİ ===
+    function recordMoneySnapshot(label) {
+      if (!Array.isArray(state.moneyHistory)) state.moneyHistory = [];
+      const vals = state.players.map(p => Math.round(p.money));
+      const alive = state.players.map(p => !p.bankrupt);
+
+      // Aynı etiketle ardışık birebir kopya oluşmasını engelle
+      const last = state.moneyHistory[state.moneyHistory.length - 1];
+      if (last && label === 'Final' && last.label === 'Final') {
+        last.vals = vals;
+        last.alive = alive;
+        return;
+      }
+
+      state.moneyHistory.push({
+        step: state.moneyHistory.length,
+        label: label || `Tur ${state.moneyHistory.length}`,
+        vals,
+        alive
+      });
+
+      // Çok uzun oyunlarda P2P paketini hafif tut (ilk ve son noktaları koruyarak seyrelt)
+      if (state.moneyHistory.length > 260) {
+        const compacted = [state.moneyHistory[0]];
+        for (let i = 1; i < state.moneyHistory.length - 1; i += 2) {
+          compacted.push(state.moneyHistory[i]);
+        }
+        compacted.push(state.moneyHistory[state.moneyHistory.length - 1]);
+        state.moneyHistory = compacted;
+      }
+    }
+
+    function renderChartStats() {
+      const statsEl = document.getElementById('emChartStats');
+      if (!statsEl) return;
+      const hist = state.moneyHistory || [];
+
+      statsEl.innerHTML = state.players.map((p, idx) => {
+        let maxV = p.money, minV = p.money;
+        hist.forEach(pt => {
+          const v = pt.vals && pt.vals[idx];
+          if (typeof v === 'number') {
+            if (v > maxV) maxV = v;
+            if (v < minV) minV = v;
+          }
+        });
+        const isWinner = state.winnerName && p.name === state.winnerName && !p.bankrupt;
+        return `
+          <div class="em-stat-card ${isWinner ? 'winner' : ''}">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="display:flex; align-items:center; gap:5px; font-weight:700; color:#f8fafc;">
+                <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+                ${getPawnIcon(p.pawn)} ${esc(p.name)} ${isWinner ? '👑' : (p.bankrupt ? '💀' : '')}
+              </span>
+              <b style="color:${p.money < 0 ? '#f87171' : '#fde047'};">${p.bankrupt ? 'İFLAS' : fmtMoney(p.money)}</b>
+            </div>
+            <div style="color:#94a3b8; display:flex; justify-content:space-between;">
+              <span>Zirve: <b style="color:#34d399;">${fmtMoney(maxV)}</b></span>
+              <span>Dip: <b style="color:#f87171;">${fmtMoney(minV)}</b></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawMoneyChart(hoverIdx = -1) {
+      const canvas = document.getElementById('emChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, W, H);
+
+      const hist = state.moneyHistory || [];
+      if (!hist.length || !state.players.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('Grafik için yeterli tur verisi yok.', W / 2, H / 2);
+        return;
+      }
+
+      const pad = { left: 78, right: 24, top: 24, bottom: 38 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let minV = Infinity, maxV = -Infinity;
+      hist.forEach(pt => {
+        (pt.vals || []).forEach(v => {
+          if (typeof v === 'number') {
+            if (v < minV) minV = v;
+            if (v > maxV) maxV = v;
+          }
+        });
+      });
+      if (!isFinite(minV) || !isFinite(maxV)) { minV = 0; maxV = 2000; }
+      if (minV === maxV) { minV -= 500; maxV += 500; }
+      const span = maxV - minV;
+      minV -= span * 0.1;
+      maxV += span * 0.1;
+
+      const xFor = (i) => hist.length <= 1 ? pad.left + plotW / 2 : pad.left + (i / (hist.length - 1)) * plotW;
+      const yFor = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
+
+      // Yatay ızgara ve Y ekseni etiketleri
+      const yTicks = 5;
+      ctx.font = '11px Segoe UI';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= yTicks; i++) {
+        const val = minV + ((maxV - minV) * i) / yTicks;
+        const y = yFor(val);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = val < 0 ? '#fca5a5' : '#94a3b8';
+        ctx.fillText(fmtMoney(val), pad.left - 8, y + 4);
+      }
+
+      // 0₺ referans çizgisi (hem pozitif hem negatif değer varsa)
+      if (minV < 0 && maxV > 0) {
+        const y0 = yFor(0);
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y0);
+        ctx.lineTo(W - pad.right, y0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // X ekseni etiketleri
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px Segoe UI';
+      const maxXLabels = Math.min(hist.length, 9);
+      const stepStride = Math.max(1, Math.ceil((hist.length - 1) / Math.max(1, maxXLabels - 1)));
+      for (let i = 0; i < hist.length; i += stepStride) {
+        const x = xFor(i);
+        ctx.fillText(i === 0 ? 'Başlangıç' : (i === hist.length - 1 ? 'Final' : `#${i}`), x, H - 14);
+      }
+      if (hist.length > 1 && ((hist.length - 1) % stepStride !== 0)) {
+        ctx.fillText('Final', xFor(hist.length - 1), H - 14);
+      }
+
+      // Hover dikey çizgisi
+      if (hoverIdx >= 0 && hoverIdx < hist.length) {
+        const hx = xFor(hoverIdx);
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, H - pad.bottom);
+        ctx.stroke();
+      }
+
+      // Her oyuncu için para eğrisi
+      state.players.forEach((p, pIdx) => {
+        const pts = [];
+        for (let i = 0; i < hist.length; i++) {
+          const val = hist[i].vals?.[pIdx];
+          if (typeof val !== 'number') continue;
+          const isAlive = hist[i].alive ? hist[i].alive[pIdx] : true;
+          pts.push({ i, x: xFor(i), y: yFor(val), val, alive: isAlive });
+          if (!isAlive) break; // İflas ettiği noktada çizgiyi bitir
+        }
+        if (!pts.length) return;
+
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        // Noktalar (az nokta varsa hepsine, çoksa sadece baş/son/hover)
+        pts.forEach((pt, idx) => {
+          const showDot = pts.length <= 28 || idx === 0 || idx === pts.length - 1 || pt.i === hoverIdx;
+          if (!showDot) return;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.i === hoverIdx ? 5.2 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Son nokta ikonu (Kazanan tacı veya iflas kurukafası)
+        const lastPt = pts[pts.length - 1];
+        if (lastPt) {
+          ctx.font = '14px Segoe UI';
+          ctx.textAlign = 'center';
+          if (!lastPt.alive) {
+            ctx.fillText('💀', lastPt.x, lastPt.y - 8);
+          } else if (state.winnerName && p.name === state.winnerName && !p.bankrupt) {
+            ctx.fillText('👑', lastPt.x, lastPt.y - 9);
+          }
+        }
+      });
+
+      // Hover bilgi satırını güncelle
+      const hoverEl = document.getElementById('emChartHover');
+      if (hoverEl) {
+        if (hoverIdx >= 0 && hoverIdx < hist.length) {
+          const pt = hist[hoverIdx];
+          const items = state.players.map((p, pIdx) => {
+            const v = pt.vals?.[pIdx];
+            const alive = pt.alive ? pt.alive[pIdx] : true;
+            return `<span style="display:inline-flex; align-items:center; gap:4px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+              <b>${esc(p.name)}:</b>
+              <span style="color:${!alive ? '#f87171' : (v < 0 ? '#fca5a5' : '#34d399')};">${!alive ? 'İFLAS' : fmtMoney(v)}</span>
+            </span>`;
+          }).join('');
+          hoverEl.innerHTML = `<b style="color:#fde047;">📍 ${esc(pt.label)}</b> ${items}`;
+        } else {
+          hoverEl.innerHTML = '💡 Fareyi grafiğin üzerinde gezdirerek her turdaki tam bakiyeleri inceleyebilirsin.';
+        }
+      }
+    }
+
+    function openMoneyChartModal() {
+      const modal = document.getElementById('emChartModal');
+      if (!modal) return;
+      const titleEl = document.getElementById('emChartTitle');
+      const subEl = document.getElementById('emChartSub');
+      if (titleEl) {
+        titleEl.textContent = state.winnerName
+          ? `🏆 KAZANAN: ${state.winnerName} — Para Grafiği`
+          : '📊 Oyun Sonu Para Grafiği';
+      }
+      if (subEl) {
+        const turns = Math.max(0, (state.moneyHistory?.length || 1) - 1);
+        subEl.textContent = `Toplam ${turns} kayıt noktası • Başlangıç: ${fmtMoney(state.startMoney)} • Şans/Hazine: %${state.cardRate}`;
+      }
+      modal.classList.add('open');
+      renderChartStats();
+      drawMoneyChart(-1);
+    }
+
+    function closeMoneyChartModal() {
+      const modal = document.getElementById('emChartModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function maybeAutoOpenChart() {
+      if (state.status === 'finished' && state.matchId && autoOpenedChartMatchId !== state.matchId) {
+        autoOpenedChartMatchId = state.matchId;
+        setTimeout(() => {
+          if (running && state.status === 'finished') openMoneyChartModal();
+        }, 450);
+      }
     }
 
     function displaySinglePopup(p) {
@@ -1176,6 +1542,7 @@
                   }
                   flushPendingPopups();
                   renderAll();
+                  maybeAutoOpenChart();
                   scheduleBotIfNeeded();
                 }, needsTeleport ? 340 : 150));
               }
@@ -1192,6 +1559,7 @@
               }
               flushPendingPopups();
               renderAll();
+              maybeAutoOpenChart();
               scheduleBotIfNeeded();
             }, 220));
           }
@@ -1208,6 +1576,7 @@
           playEmlakSfx(state.sfxType);
         }
         flushPendingPopups();
+        maybeAutoOpenChart();
       }
       renderAll();
       scheduleBotIfNeeded();
@@ -1257,6 +1626,11 @@
       return Math.round((p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100));
     }
 
+    function scaleCardAmount(baseVal) {
+      const rate = typeof state.cardRate === 'number' ? state.cardRate : 100;
+      return Math.round(baseVal * (rate / 100));
+    }
+
     function broadcastState() {
       sendEmlak({ action: 'state', state });
       handleStateArrival();
@@ -1267,22 +1641,23 @@
       clearBotTimer();
       clearAnimTimers();
       clearPopupTimers();
+      closeMoneyChartModal();
       isHost = true;
       currentMatchId = 'em_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      autoOpenedChartMatchId = null;
 
       const startMoney = Math.round(parseNum(document.getElementById('emStartMoneyInput')?.value, 1500, 0, 99999));
       const interestRate = parseNum(document.getElementById('emInterestInput')?.value, 10, 0, 100);
       const passGrowthRate = parseNum(document.getElementById('emPassGrowthInput')?.value, 22.5, 0, 200);
       const passiveRate = parseNum(document.getElementById('emPassiveRateInput')?.value, 2.25, 0, 100);
+      const cardRate = Math.round(parseNum(document.getElementById('emCardRateInput')?.value, 100, 0, 200));
 
-      const mEl = document.getElementById('emStartMoneyInput');
-      if (mEl) mEl.value = String(startMoney);
-      const iEl = document.getElementById('emInterestInput');
-      if (iEl) iEl.value = String(interestRate);
-      const gEl = document.getElementById('emPassGrowthInput');
-      if (gEl) gEl.value = String(passGrowthRate);
-      const pEl = document.getElementById('emPassiveRateInput');
-      if (pEl) pEl.value = String(passiveRate);
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+      setVal('emStartMoneyInput', startMoney);
+      setVal('emInterestInput', interestRate);
+      setVal('emPassGrowthInput', passGrowthRate);
+      setVal('emPassiveRateInput', passiveRate);
+      setVal('emCardRateInput', cardRate);
 
       const list = Array.from(lobby.values()).slice(0, 6);
       const usedPawns = new Set(list.map(p => p.pawn || 'pawn'));
@@ -1313,6 +1688,7 @@
         interestRate,
         passGrowthRate,
         passiveRate,
+        cardRate,
         debtLimit: DEBT_LIMIT,
         winTarget: WIN_TARGET,
         players: list.map((p, i) => ({
@@ -1336,7 +1712,8 @@
         canRollAgain: false,
         parkPot: 150,
         winnerName: null,
-        log: [`🎉 ${getMyName()} oyunu başlattı! Başlangıç: ${fmtMoney(startMoney)} • Borç Faizi: %${interestRate} • Geçiş: ${fmtMoney(firstPassPreview)} (+%${passGrowthRate}) • Pasif: %${passiveRate}`],
+        moneyHistory: [],
+        log: [`🎉 ${getMyName()} oyunu başlattı! Başlangıç: ${fmtMoney(startMoney)} • Faiz: %${interestRate} • Şans/Hazine: %${cardRate}`],
         sfxSeq: 1,
         sfxType: 'coin',
         animSeq: 0,
@@ -1345,9 +1722,11 @@
         popups: []
       };
 
+      recordMoneySnapshot('Başlangıç');
+
       pushPopup(
         '🏙️ EMLAK KRALI BAŞLADI!',
-        `Başlangıç: ${fmtMoney(startMoney)} • Borç Faizi: %${interestRate} • İlk Geçiş: ${fmtMoney(firstPassPreview)} (+%${passGrowthRate}) • Pasif Gelir: %${passiveRate}`,
+        `Başlangıç: ${fmtMoney(startMoney)} • Borç Faizi: %${interestRate} • İlk Geçiş: ${fmtMoney(firstPassPreview)} • Şans/Hazine: %${cardRate}`,
         'gold',
         `Hedef: 100K₺`,
         'pos'
@@ -1366,6 +1745,7 @@
       if (alive.length <= 1) {
         state.status = 'finished';
         state.winnerName = alive[0] ? alive[0].name : null;
+        recordMoneySnapshot('Final');
         pushLog(`👑 ${state.winnerName || 'Kimse'} SON KALAN OLARAK EMLAK KRALI OLDU!`);
         pushPopup('👑 EMLAK KRALI BELLİ OLDU!', `${state.winnerName || 'Kimse'} tüm rakiplerini eleyip oyunu kazandı!`, 'gold', 'ŞAMPİYON', 'pos');
         triggerSfx('win');
@@ -1392,11 +1772,13 @@
       pushLog(`💀 ${p.name} ${reasonText}`);
       pushPopup('💀 İFLAS — ELENDİ!', `${p.name} ${reasonText}`, 'danger', `-10.000₺`, 'neg');
       triggerSfx('bad');
+      recordMoneySnapshot(`${p.name} İflas`);
 
       const alive = state.players.filter(x => !x.bankrupt);
       if (alive.length <= 1) {
         state.status = 'finished';
         state.winnerName = alive[0] ? alive[0].name : null;
+        recordMoneySnapshot('Final');
         pushLog(`👑 ${state.winnerName} SON KALAN OLARAK OYUNU KAZANDI!`);
         pushPopup('👑 OYUN BİTTİ!', `${state.winnerName} Emlak Kralı oldu!`, 'gold', 'KAZANAN', 'pos');
         triggerSfx('win');
@@ -1405,15 +1787,14 @@
       }
     }
 
-    // 100.000₺ kazanma ve -10.000₺ kaybetme kontrolü
     function checkGameOutcomes() {
       if (state.status !== 'playing') return true;
 
-      // Önce 100.000₺ hedefini kontrol et
       const winner = state.players.find(p => !p.bankrupt && p.money >= state.winTarget);
       if (winner) {
         state.status = 'finished';
         state.winnerName = winner.name;
+        recordMoneySnapshot('Final');
         pushLog(`🏆 ${winner.name} ${fmtMoney(winner.money)} ile ${fmtMoney(state.winTarget)} hedefine ulaştı ve KAZANDI!`);
         pushPopup(
           '🏆 100.000₺ HEDEFİNE ULAŞILDI!',
@@ -1426,7 +1807,6 @@
         return true;
       }
 
-      // Sonra borcu 10.000₺'ye ulaşanları kontrol et
       let curEliminated = false;
       const curId = currentPlayer()?.id;
       for (const p of state.players) {
@@ -1439,7 +1819,6 @@
       return curEliminated;
     }
 
-    // Oyuncunun kendi turu bittiğinde borcu varsa ceza faizi uygula
     function finishTurnWithDebtInterest(p) {
       if (!p.bankrupt && p.money < 0 && state.interestRate > 0) {
         const debt = -p.money;
@@ -1456,10 +1835,10 @@
         triggerSfx('bad');
         if (checkGameOutcomes()) return;
       }
+      recordMoneySnapshot(`${p.name} Turu`);
       advanceTurn();
     }
 
-    // Başlangıçtan geçiş: İlk geçiş = Başlangıç/5, sonrakiler +%22.5 + pozitif bakiyeye %2.25 pasif gelir
     function handlePassStart(p) {
       p.passCount = (p.passCount || 0) + 1;
       let rawReward = 0;
@@ -1471,7 +1850,6 @@
       p.lastPassReward = rawReward;
       const passReward = Math.round(rawReward);
 
-      // Bankada pozitif parası varsa pasif gelir ver; borçtaysa ekstra faiz bindirme
       let passiveGain = 0;
       if (p.money > 0 && state.passiveRate > 0) {
         passiveGain = Math.round(p.money * (state.passiveRate / 100));
@@ -1542,21 +1920,26 @@
         const isChance = def.type === 'chance';
         const title = isChance ? '🎲 ŞANS KARTI!' : '📦 HAZİNE SANDIĞI!';
         const theme = isChance ? 'chance' : 'chest';
-        pushLog(`🃏 ${p.name}: ${card.text}`);
+        const rateLabel = state.cardRate !== 100 ? ` (%${state.cardRate})` : '';
 
         if (card.money) {
-          p.money += card.money;
-          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${fmtMoney(card.money)}`, 'pos');
+          const amt = scaleCardAmount(card.money);
+          p.money += amt;
+          pushLog(`🃏 ${p.name}: ${card.text} (+${fmtMoney(amt)}${rateLabel})`);
+          pushPopup(title, `${p.name}: ${card.text}${rateLabel}`, 'money', `+${fmtMoney(amt)}`, 'pos');
           triggerSfx('coin');
           if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.tax) {
-          p.money -= card.tax;
-          state.parkPot += card.tax;
-          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${fmtMoney(card.tax)}`, 'neg');
-          triggerSfx('bad');
+          const amt = scaleCardAmount(card.tax);
+          p.money -= amt;
+          state.parkPot += amt;
+          pushLog(`🃏 ${p.name}: ${card.text} (-${fmtMoney(amt)}${rateLabel})`);
+          pushPopup(title, `${p.name}: ${card.text}${rateLabel}`, amt > 0 ? 'danger' : theme, `-${fmtMoney(amt)}`, amt > 0 ? 'neg' : '');
+          if (amt > 0) triggerSfx('bad');
           if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.goStart) {
           p.pos = 0;
+          pushLog(`🃏 ${p.name}: ${card.text}`);
           pushPopup(title, `${p.name}: ${card.text}`, theme, 'BAŞLANGIÇ', 'pos');
           const ended = handlePassStart(p);
           if (!ended) {
@@ -1567,32 +1950,37 @@
           p.pos = JAIL_POS;
           p.jailTurns = 3;
           state.canRollAgain = false;
+          pushLog(`🃏 ${p.name}: ${card.text}`);
           pushPopup('🚨 KODESE DÜŞTÜN!', `${p.name}: ${card.text}`, 'danger', 'KODES', 'neg');
           triggerSfx('bad');
           state.phase = 'end';
         } else if (card.collectEach) {
+          const each = scaleCardAmount(card.collectEach);
           let totalGot = 0;
           state.players.forEach(o => {
             if (!o.bankrupt && o.id !== p.id) {
-              o.money -= card.collectEach;
-              p.money += card.collectEach;
-              totalGot += card.collectEach;
+              o.money -= each;
+              p.money += each;
+              totalGot += each;
             }
           });
-          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${fmtMoney(totalGot)}`, 'pos');
+          pushLog(`🃏 ${p.name}: ${card.text} (Kişi başı ${fmtMoney(each)}${rateLabel} → +${fmtMoney(totalGot)})`);
+          pushPopup(title, `${p.name}: ${card.text} (Kişi başı ${fmtMoney(each)}${rateLabel})`, 'money', `+${fmtMoney(totalGot)}`, 'pos');
           triggerSfx('coin');
           if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.payEach) {
+          const each = scaleCardAmount(card.payEach);
           let totalPaid = 0;
           state.players.forEach(o => {
             if (!o.bankrupt && o.id !== p.id) {
-              p.money -= card.payEach;
-              o.money += card.payEach;
-              totalPaid += card.payEach;
+              p.money -= each;
+              o.money += each;
+              totalPaid += each;
             }
           });
-          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${fmtMoney(totalPaid)}`, 'neg');
-          triggerSfx('bad');
+          pushLog(`🃏 ${p.name}: ${card.text} (Kişi başı ${fmtMoney(each)}${rateLabel} → -${fmtMoney(totalPaid)})`);
+          pushPopup(title, `${p.name}: ${card.text} (Kişi başı ${fmtMoney(each)}${rateLabel})`, totalPaid > 0 ? 'danger' : theme, `-${fmtMoney(totalPaid)}`, totalPaid > 0 ? 'neg' : '');
+          if (totalPaid > 0) triggerSfx('bad');
           if (!checkGameOutcomes()) state.phase = 'end';
         } else {
           state.phase = 'end';
@@ -1812,7 +2200,6 @@
         const cur = currentPlayer();
         if (!cur || cur.id !== p.id) return;
 
-        // Botlar çok yüksek borca (ör. -6000₺ altına) düşmemek için mülk satabilir, ama makul borca girip alım yapabilir
         const botDebtComfort = -Math.min(3500, Math.round(state.debtLimit * 0.35));
 
         if (state.phase === 'roll') {
@@ -1829,7 +2216,6 @@
             executeHostCmd(cur.id, 'pass');
           }
         } else if (state.phase === 'end') {
-          // Borç çok yükseldiyse bot bir mülk satıp nefes alsın
           if (cur.money < -state.debtLimit * 0.72) {
             const owned = state.tiles.find(t => t.owner === cur.id);
             if (owned) {
@@ -1868,6 +2254,7 @@
         if (payload.matchId === currentMatchId && !isHost) {
           clearAnimTimers();
           clearPopupTimers();
+          closeMoneyChartModal();
           state.status = 'lobby';
           pushLog('⚠️ Masa kurucusu ayrıldı. Yeni oyun başlatabilirsiniz.');
           renderAll();
@@ -1880,6 +2267,10 @@
         if (payload.state.hostId !== EXTRA_CLIENT_ID) {
           clearBotTimer();
           isHost = false;
+          if (currentMatchId !== payload.state.matchId) {
+            autoOpenedChartMatchId = null;
+            closeMoneyChartModal();
+          }
           currentMatchId = payload.state.matchId;
           state = payload.state;
           handleStateArrival();
@@ -2055,9 +2446,14 @@
 
       let actionHtml = '';
       if (state.status === 'lobby') {
-        actionHtml = `<div style="font-size:13px; color:#cbd5e1; text-align:center;">Yukarıdaki <b>Başlangıç Parası</b> ve <b>Faiz/Pasif Gelir %</b> ayarlarını seçip oyunu başlat!</div>`;
+        actionHtml = `<div style="font-size:13px; color:#cbd5e1; text-align:center;">Yukarıdaki <b>Başlangıç Parası</b>, <b>Faiz/Pasif Gelir</b> ve <b>Şans/Hazine %</b> ayarlarını seçip oyunu başlat!</div>`;
       } else if (state.status === 'finished') {
-        actionHtml = `<div style="font-size:20px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
+        actionHtml = `
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="font-size:19px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>
+            <button style="background:linear-gradient(135deg,#d97706,#eab308); color:#0f172a; font-weight:800;" id="actShowChart">📊 Oyun Sonu Para Grafiğini Aç</button>
+          </div>
+        `;
       } else if (isAnimating) {
         actionHtml = `<div style="font-size:13px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
       } else if (isMyTurn) {
@@ -2120,11 +2516,12 @@
           <div style="font-size:14px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
             ${state.status === 'playing' ? `🎯 Sıra: ${getPawnIcon(curP.pawn)} ${esc(curP.name)}` : '🏙️ EMLAK KRALI (3D)'}
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#f87171;">📉 Borç %${state.interestRate}</span>
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#34d399;">📈 Geçiş +%${state.passGrowthRate}</span>
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#93c5fd;">🏦 Pasif %${state.passiveRate}</span>
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#fde047;">🅿️ Havuz: ${fmtMoney(state.parkPot)}</span>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#f87171;">📉 %${state.interestRate}</span>
+            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#34d399;">📈 +%${state.passGrowthRate}</span>
+            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#93c5fd;">🏦 %${state.passiveRate}</span>
+            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#c084fc;">🃏 %${state.cardRate}</span>
+            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#fde047;">🅿️ ${fmtMoney(state.parkPot)}</span>
           </div>
         </div>
 
@@ -2144,12 +2541,38 @@
       bind('actBuy', () => dispatchCmd('buy'));
       bind('actPass', () => dispatchCmd('pass'));
       bind('actEnd', () => dispatchCmd('end'));
+      bind('actShowChart', () => openMoneyChartModal());
 
       renderInspector();
 
       if (emlak3D) {
         emlak3D.syncState(state, visualPos);
       }
+    }
+
+    // Grafik modalı fare etkileşimi ve kapatma
+    const chartModal = document.getElementById('emChartModal');
+    const chartCanvas = document.getElementById('emChartCanvas');
+    const chartCloseBtn = document.getElementById('emChartCloseBtn');
+    if (chartCloseBtn) chartCloseBtn.onclick = closeMoneyChartModal;
+    if (chartModal) {
+      chartModal.onclick = (e) => {
+        if (e.target === chartModal) closeMoneyChartModal();
+      };
+    }
+    if (chartCanvas) {
+      chartCanvas.addEventListener('mousemove', (e) => {
+        const hist = state.moneyHistory || [];
+        if (hist.length < 2) return;
+        const rect = chartCanvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (chartCanvas.width / rect.width);
+        const padLeft = 78, padRight = 24;
+        const plotW = chartCanvas.width - padLeft - padRight;
+        const ratio = Math.min(1, Math.max(0, (mx - padLeft) / plotW));
+        const idx = Math.round(ratio * (hist.length - 1));
+        drawMoneyChart(idx);
+      });
+      chartCanvas.addEventListener('mouseleave', () => drawMoneyChart(-1));
     }
 
     const pawnSel = document.getElementById('emPawnSelect');
@@ -2190,6 +2613,7 @@
       clearBotTimer();
       clearAnimTimers();
       clearPopupTimers();
+      closeMoneyChartModal();
       clearInterval(presenceTimer);
       if (emlak3D) {
         emlak3D.destroy();
