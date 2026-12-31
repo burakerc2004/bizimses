@@ -1,8 +1,8 @@
 (function () {
-  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + 40 KARELİ 3D EMLAK KRALI) ===
-  if (!document.getElementById('bizimses-extra-v9-css')) {
+  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + BÜYÜK 40 KARELİ 3D EMLAK KRALI) ===
+  if (!document.getElementById('bizimses-extra-v10-css')) {
     const st = document.createElement('style');
-    st.id = 'bizimses-extra-v9-css';
+    st.id = 'bizimses-extra-v10-css';
     st.textContent = `
       /* MAYIN TARLASI */
       .ms-toolbar {
@@ -40,16 +40,52 @@
       .ms-n7 { color: #f472b6; }
       .ms-n8 { color: #cbd5e1; }
 
-      /* ONLINE EMLAK KRALI (11x11 — 40 KARELİ 3D DESTEKLİ HARİTA) */
-      .em-money-input-wrap {
-        display: flex; align-items: center; gap: 4px;
-        background: #0f172a; border: 1px solid #475569; border-radius: 8px;
-        padding: 0 8px; height: 31px; font-size: 12px; color: #34d399;
+      /* EMLAK KRALI — OYUN BAŞI AYAR ŞERİDİ */
+      .em-settings-bar {
+        width: 100%;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 10px;
       }
-      .em-money-input-wrap:focus-within { border-color: #3b82f6; }
-      .em-money-input-wrap input {
-        width: 68px; margin: 0; padding: 3px 2px; border: none; background: transparent;
-        color: #fff; font-size: 12px; font-weight: 700; text-align: right; outline: none;
+      .em-setting-chip {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: #0f172a;
+        border: 1px solid #475569;
+        border-radius: 8px;
+        padding: 3px 8px;
+        font-size: 11.5px;
+        color: #cbd5e1;
+      }
+      .em-setting-chip:focus-within { border-color: #3b82f6; }
+      .em-setting-chip input {
+        width: 60px;
+        margin: 0;
+        padding: 2px 3px;
+        border: none;
+        background: transparent;
+        color: #fde047;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: right;
+        outline: none;
+      }
+      .em-setting-chip.pct input { width: 46px; }
+      .em-goals-pill {
+        font-size: 11px;
+        color: #cbd5e1;
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px dashed #475569;
+        padding: 4px 10px;
+        border-radius: 16px;
       }
       .em-3d-btn {
         background: #0ea5e9; color: #fff; padding: 6px 10px; font-size: 12px;
@@ -58,13 +94,16 @@
       .em-3d-btn.off {
         background: #334155; color: #cbd5e1; border-color: #475569;
       }
+
+      /* ONLINE EMLAK KRALI (11x11 — BÜYÜTÜLMÜŞ 40 KARELİ 3D HARİTA) */
       .emlak-wrap {
-        display: flex; gap: 14px; align-items: flex-start; justify-content: center;
+        display: flex; gap: 16px; align-items: flex-start; justify-content: center;
         flex-wrap: wrap; width: 100%;
       }
       .emlak-board-shell {
         max-width: 100%;
         overflow: auto;
+        padding-bottom: 4px;
       }
       .emlak-board-stage {
         position: relative;
@@ -83,47 +122,47 @@
       }
       .emlak-board {
         display: grid;
-        grid-template-columns: repeat(11, 58px);
-        grid-template-rows: repeat(11, 48px);
-        gap: 2px;
+        grid-template-columns: repeat(11, 74px);
+        grid-template-rows: repeat(11, 60px);
+        gap: 3px;
         background: #020617;
-        padding: 5px;
-        border-radius: 12px;
+        padding: 7px;
+        border-radius: 14px;
         border: 2px solid #334155;
-        box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.5);
         width: fit-content;
       }
       .em-tile {
-        background: #1e293b; border: 1px solid #334155; border-radius: 5px;
+        background: #1e293b; border: 1px solid #334155; border-radius: 6px;
         display: flex; flex-direction: column; justify-content: space-between;
         overflow: hidden; cursor: pointer; position: relative; transition: 0.12s;
       }
       .em-tile.corner { background: #172554; border-color: #475569; }
       .em-tile:hover { border-color: #93c5fd; z-index: 2; }
-      .em-tile.selected { border: 2px solid #fde047 !important; box-shadow: 0 0 8px rgba(253,224,71,0.5); z-index: 3; }
+      .em-tile.selected { border: 2px solid #fde047 !important; box-shadow: 0 0 10px rgba(253,224,71,0.55); z-index: 3; }
       .em-tile.upgradable { box-shadow: inset 0 0 0 2px #34d399; }
       .em-tile.step-glow {
         border-color: #38bdf8 !important;
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.8) !important;
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.85) !important;
         z-index: 4;
       }
       .em-bar {
-        height: 9px; width: 100%; display: flex; align-items: center;
-        justify-content: center; font-size: 7.5px; font-weight: 800; color: #fff;
-        letter-spacing: -0.5px;
+        height: 12px; width: 100%; display: flex; align-items: center;
+        justify-content: center; font-size: 9px; font-weight: 800; color: #fff;
+        letter-spacing: -0.3px;
       }
       .em-tile-body {
-        padding: 1px 2px; text-align: center; flex: 1;
+        padding: 2px 3px; text-align: center; flex: 1;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
-      .em-name { font-size: 8.3px; font-weight: 700; color: #f1f5f9; line-height: 1.05; }
-      .em-price { font-size: 7.8px; color: #94a3b8; margin-top: 1px; line-height: 1; }
+      .em-name { font-size: 10px; font-weight: 700; color: #f1f5f9; line-height: 1.08; }
+      .em-price { font-size: 9.2px; color: #94a3b8; margin-top: 2px; line-height: 1; }
       .em-tokens {
         display: flex; flex-wrap: wrap; gap: 2px; justify-content: center;
-        padding: 1px; min-height: 11px; background: rgba(2,6,23,0.48);
+        padding: 2px; min-height: 13px; background: rgba(2,6,23,0.48);
       }
       .em-token {
-        width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff;
+        width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff;
         box-shadow: 0 1px 3px rgba(0,0,0,0.75);
         transition: transform 0.12s ease;
       }
@@ -134,42 +173,42 @@
       }
       .em-token.hopping { animation: emTokenHop 0.14s ease-out; }
       .em-owner-dot {
-        position: absolute; top: 10px; right: 2px; width: 7px; height: 7px;
+        position: absolute; top: 14px; right: 3px; width: 8px; height: 8px;
         border-radius: 50%; border: 1px solid #fff;
       }
 
-      /* 11x11 ORTA KONTROL ALANI */
+      /* 11x11 BÜYÜK ORTA KONTROL ALANI */
       .em-center {
         grid-row: 2 / 11; grid-column: 2 / 11;
         background: radial-gradient(circle at top, #172554, #0f172a 75%);
-        border: 1px solid #334155; border-radius: 10px; padding: 12px 15px;
-        display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+        border: 1px solid #334155; border-radius: 12px; padding: 18px 20px;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       }
       .em-center-top {
         display: flex; justify-content: space-between; align-items: center; gap: 8px;
-        border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 7px; flex-wrap: wrap;
+        border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 9px; flex-wrap: wrap;
       }
       .em-dice-wrap {
-        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
       }
       .em-dice-row {
-        display: flex; align-items: center; justify-content: center; gap: 16px;
-        min-height: 64px; width: 100%;
+        display: flex; align-items: center; justify-content: center; gap: 18px;
+        min-height: 76px; width: 100%;
       }
       .em-dice-row.tray-3d {
-        width: 230px;
-        height: 76px;
-        border-radius: 14px;
-        background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.18), rgba(2, 6, 23, 0.72));
-        border: 1px solid rgba(52, 211, 153, 0.35);
-        box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.55);
+        width: 270px;
+        height: 92px;
+        border-radius: 16px;
+        background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.2), rgba(2, 6, 23, 0.74));
+        border: 1px solid rgba(52, 211, 153, 0.38);
+        box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.58);
       }
       .em-dice-readout {
-        font-size: 11px; color: #94a3b8; font-weight: 700; min-height: 15px;
+        font-size: 12px; color: #cbd5e1; font-weight: 700; min-height: 17px;
       }
       .em-die {
-        width: 54px; height: 54px; border-radius: 12px; background: #f8fafc; color: #0f172a;
-        font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+        width: 60px; height: 60px; border-radius: 13px; background: #f8fafc; color: #0f172a;
+        font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center;
         box-shadow: 0 5px 14px rgba(0,0,0,0.45); border: 2px solid #cbd5e1;
       }
       @keyframes emDiceShake {
@@ -187,33 +226,32 @@
       .em-die.landed { animation: emDicePop 0.25s ease-out; }
 
       .em-actions {
-        display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+        display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; align-items: center;
       }
-      .em-actions button { padding: 8px 13px; font-size: 12px; }
-      .em-debt-alert {
-        width: 100%; background: rgba(127, 29, 29, 0.58); border: 1px solid #ef4444;
-        border-radius: 8px; padding: 7px 10px; text-align: center; font-size: 11.5px; color: #fecaca;
-      }
+      .em-actions button { padding: 9px 15px; font-size: 12.5px; }
       .em-log {
-        background: rgba(2,6,23,0.78); border: 1px solid #1e293b; border-radius: 9px;
-        padding: 9px 11px; height: 140px; overflow-y: auto; font-size: 11.5px;
-        color: #cbd5e1; display: flex; flex-direction: column; gap: 4px;
+        background: rgba(2,6,23,0.8); border: 1px solid #1e293b; border-radius: 10px;
+        padding: 10px 12px; height: 205px; overflow-y: auto; font-size: 12px;
+        color: #cbd5e1; display: flex; flex-direction: column; gap: 5px;
       }
       .em-side {
-        width: 255px; background: #1e293b; border: 1px solid #334155;
+        width: 265px; background: #1e293b; border: 1px solid #334155;
         border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
       }
       .em-player-row {
-        display: flex; flex-direction: column; gap: 3px;
+        display: flex; flex-direction: column; gap: 4px;
         background: #0f172a; border: 1px solid #334155; border-radius: 8px;
-        padding: 7px 9px; font-size: 12px;
+        padding: 8px 10px; font-size: 12px;
       }
       .em-player-row.active-turn { border-color: #fde047; background: rgba(253,224,71,0.1); }
       .em-player-row.bankrupt { opacity: 0.42; text-decoration: line-through; }
-      .em-loan-tag {
-        font-size: 10.5px; color: #fca5a5; background: rgba(220, 38, 38, 0.2);
-        border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 6px; padding: 2px 6px;
+      .em-debt-tag {
+        font-size: 10.5px; color: #fca5a5; background: rgba(220, 38, 38, 0.22);
+        border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 6px; padding: 2px 6px;
         display: flex; justify-content: space-between; align-items: center;
+      }
+      .em-pass-tag {
+        font-size: 10px; color: #93c5fd; display: flex; justify-content: space-between;
       }
       .em-card-box {
         background: #0f172a; border: 1px solid #334155; border-radius: 9px;
@@ -223,10 +261,10 @@
       /* HERKESE GÖRÜNEN CANLI POPUP BİLDİRİM YIĞINI */
       #emPopupStack {
         position: absolute;
-        top: 62px;
+        top: 76px;
         left: 50%;
         transform: translateX(-50%);
-        width: 400px;
+        width: 460px;
         max-width: 82%;
         z-index: 30;
         pointer-events: none;
@@ -243,7 +281,7 @@
         width: 100%;
         pointer-events: auto;
         cursor: pointer;
-        padding: 11px 14px;
+        padding: 12px 15px;
         border-radius: 12px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
         border: 2px solid #60a5fa;
@@ -261,14 +299,14 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         margin-bottom: 3px;
       }
-      .em-popup-title { font-size: 13.5px; font-weight: 800; color: #fef08a; }
+      .em-popup-title { font-size: 14px; font-weight: 800; color: #fef08a; }
       .em-popup-badge {
-        font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
+        font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 10px;
         background: rgba(255,255,255,0.14); color: #fff; white-space: nowrap;
       }
       .em-popup-badge.pos { background: #059669; color: #ecfdf5; }
       .em-popup-badge.neg { background: #dc2626; color: #fef2f2; }
-      .em-popup-text { font-size: 12px; color: #f8fafc; line-height: 1.38; }
+      .em-popup-text { font-size: 12.5px; color: #f8fafc; line-height: 1.4; }
     `;
     document.head.appendChild(st);
   }
@@ -316,6 +354,17 @@
     return String(text || '').replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
+  }
+
+  function fmtMoney(n) {
+    return Math.round(Number(n) || 0).toLocaleString('tr-TR') + '₺';
+  }
+
+  function parseNum(val, fallback, min, max) {
+    const clean = String(val ?? '').trim().replace(',', '.');
+    const num = parseFloat(clean);
+    if (isNaN(num)) return fallback;
+    return Math.min(max, Math.max(min, num));
   }
 
   function getMyName() {
@@ -376,7 +425,7 @@
         <div>
           <div class="game-icon">🏙️</div>
           <h4>7. Online Emlak Kralı (3D)</h4>
-          <p>40 kareli tam harita, 3D zar & 6 seçilebilir 3D piyon modeli, manuel başlangıç parası, kredi ve canlı bildirimler!</p>
+          <p>Büyük 40 kareli 3D tahta! Borçla alım, tur sonu ceza faizi, katlanan geçiş maaşı, pasif gelir ve 100.000₺ hedefi!</p>
         </div>
         <span class="game-badge badge-p2p">🧊 3D Online Masa Oyunu</span>
       `;
@@ -706,13 +755,15 @@
   }
 
   // =========================================================================
-  // 7. OYUN: ONLINE EMLAK KRALI (40 KARE + 3D ZAR & PİYONLAR + MANUEL PARA)
+  // 7. OYUN: ONLINE EMLAK KRALI (BÜYÜK 40 KARE + 3D + BORÇ & PASİF GELİR EKONOMİSİ)
   // =========================================================================
   function startEmlakGame() {
     const root = getContainer();
 
     const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
     const JAIL_POS = 10;
+    const DEBT_LIMIT = 10000;
+    const WIN_TARGET = 100000;
 
     const PAWN_LIST = (window.Emlak3D && window.Emlak3D.PAWN_TYPES) || [
       { id: 'pawn', label: 'Klasik Piyon', icon: '♟️' },
@@ -747,7 +798,7 @@
     };
 
     const BOARD_DEF = [
-      { idx: 0,  type: 'start',   name: 'BAŞLANGIÇ',    icon: '🏁', desc: 'Geçince +200₺ maaş alırsın. Kredin varsa 3. geçişte ödemen gerekir!' },
+      { idx: 0,  type: 'start',   name: 'BAŞLANGIÇ',    icon: '🏁', desc: 'İlk geçişte Başlangıç/5 maaş alırsın; her geçişte artar. Bankada pozitif paran varsa pasif gelir işler!' },
       { idx: 1,  type: 'prop',    name: 'Ulus',         group: 'brown',     price: 60,  rent: 10, houseCost: 50 },
       { idx: 2,  type: 'chest',   name: 'Hazine',       icon: '📦', desc: 'Hazine sandığından sürpriz kart çek!' },
       { idx: 3,  type: 'prop',    name: 'Mamak',        group: 'brown',     price: 80,  rent: 14, houseCost: 50 },
@@ -793,7 +844,7 @@
       { text: 'Yılbaşı ikramiyesi kazandın!', money: 200 },
       { text: 'Borsadan kâr ettin!', money: 150 },
       { text: 'Doğum günün! Her oyuncudan 40₺ hediye topla.', collectEach: 40 },
-      { text: 'Başlangıç karesine ışınlandın! (+200₺ maaş)', goStart: true },
+      { text: 'Başlangıç karesine ışınlandın! (Geçiş maaşı & pasif gelir)', goStart: true },
       { text: 'Radara yakalandın! Hız cezası vergi havuzuna gider.', tax: 100 },
       { text: 'Emlak tadilat ve bakım masrafı çıktı!', tax: 120 },
       { text: 'Vergi kaçakçılığından Kodese düştün!', goJail: true },
@@ -821,29 +872,43 @@
     root.innerHTML = `
       <div class="game-topbar">
         <button class="btn-back" onclick="window.GameCenter.openHub()">← Oyunlara Dön</button>
-        <div style="font-weight:700; color:#fde047;">🏙️ Emlak Kralı (40 Kare)</div>
+        <div style="font-weight:700; color:#fde047;">🏙️ Emlak Kralı (40 Kare • 3D)</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
           <select id="emPawnSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="3D Piyon Modelini Seç">
             ${pawnOptionsHtml}
-          </select>
-          <div class="em-money-input-wrap" title="Başlangıç Parasını Manuel Gir">
-            <span>💵</span>
-            <input type="number" id="emStartMoneyInput" value="1500" min="0" max="1000000" step="50" placeholder="Para">
-            <span>₺</span>
-          </div>
-          <select id="emInterestSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="Tur Başı Kredi Faiz Oranı">
-            <option value="5">🏦 Faiz: %5</option>
-            <option value="10" selected>🏦 Faiz: %10</option>
-            <option value="15">🏦 Faiz: %15</option>
-            <option value="20">🏦 Faiz: %20</option>
-            <option value="25">🏦 Faiz: %25</option>
-            <option value="30">🏦 Faiz: %30</option>
           </select>
           ${canUse3D ? `<button class="em-3d-btn ${use3D ? '' : 'off'}" id="em3dToggleBtn">${use3D ? '🧊 3D: Açık' : '🧊 2D Mod'}</button>` : ''}
           <button style="background:#059669; padding:6px 11px; font-size:12px;" id="emStartOnlineBtn">🎲 Online Başlat</button>
           <button style="background:#4f46e5; padding:6px 11px; font-size:12px;" id="emStartBotBtn">🤖 Botlarla Başlat</button>
         </div>
       </div>
+
+      <div class="em-settings-bar">
+        <div class="em-setting-chip" title="Başlangıç Parası (İlk geçiş maaşı bunun 1/5'idir)">
+          <span>💵 Başlangıç:</span>
+          <input type="text" inputmode="numeric" id="emStartMoneyInput" value="1500">
+          <span>₺</span>
+        </div>
+        <div class="em-setting-chip pct" title="Kendi turun bittiğinde borcuna uygulanan ceza faizi">
+          <span>📉 Borç Faizi:</span>
+          <input type="text" inputmode="decimal" id="emInterestInput" value="10">
+          <span>%</span>
+        </div>
+        <div class="em-setting-chip pct" title="Her Başlangıç geçişinde bir önceki geçiş maaşının artış yüzdesi">
+          <span>📈 Geçiş Artışı:</span>
+          <input type="text" inputmode="decimal" id="emPassGrowthInput" value="22.5">
+          <span>%</span>
+        </div>
+        <div class="em-setting-chip pct" title="Başlangıçtan geçerken bankadaki pozitif paraya işleyen pasif gelir faizi">
+          <span>🏦 Pasif Gelir:</span>
+          <input type="text" inputmode="decimal" id="emPassiveRateInput" value="2.25">
+          <span>%</span>
+        </div>
+        <div class="em-goals-pill">
+          🏆 Kazanma: <b>100.000₺</b> • 💀 Kaybetme: <b>-10.000₺</b>
+        </div>
+      </div>
+
       <div class="game-stage" style="padding:10px;">
         <div class="emlak-wrap">
           <div class="emlak-board-shell">
@@ -891,7 +956,6 @@
     let hoppingPlayerId = null;
     let glowTileIdx = -1;
 
-    // 3D Sahne Örneği
     let emlak3D = null;
     if (canUse3D) {
       const boardEl = document.getElementById('emBoard');
@@ -906,6 +970,10 @@
       hostId: null,
       startMoney: 1500,
       interestRate: 10,
+      passGrowthRate: 22.5,
+      passiveRate: 2.25,
+      debtLimit: DEBT_LIMIT,
+      winTarget: WIN_TARGET,
       players: [],
       tiles: BOARD_DEF.map(t => ({ idx: t.idx, owner: null, houses: 0 })),
       turnIdx: 0,
@@ -915,7 +983,7 @@
       canRollAgain: false,
       parkPot: 150,
       winnerName: null,
-      log: ['🏙️ Piyonunu ve başlangıç parasını seçip oyunu başlat!'],
+      log: ['🏙️ Yukarıdaki başlangıç parası ve % oranlarını ayarlayıp oyunu başlat!'],
       sfxSeq: 0,
       sfxType: null,
       animSeq: 0,
@@ -960,7 +1028,7 @@
 
     function pushLog(msg) {
       state.log.unshift(msg);
-      if (state.log.length > 28) state.log.pop();
+      if (state.log.length > 32) state.log.pop();
     }
 
     function triggerSfx(type) {
@@ -984,7 +1052,7 @@
         badge,
         badgeType
       });
-      if (state.popups.length > 14) state.popups.shift();
+      if (state.popups.length > 16) state.popups.shift();
     }
 
     function displaySinglePopup(p) {
@@ -1178,9 +1246,15 @@
       return 0;
     }
 
-    function getMaxLoanCap() {
-      const base = typeof state.startMoney === 'number' ? state.startMoney : 1500;
-      return Math.max(2500, base * 2);
+    function canSpend(player, cost) {
+      return (player.money - cost) > -state.debtLimit;
+    }
+
+    function getNextPassReward(p) {
+      if (!p.passCount || p.passCount === 0) {
+        return Math.round(state.startMoney / 5);
+      }
+      return Math.round((p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100));
     }
 
     function broadcastState() {
@@ -1196,13 +1270,19 @@
       isHost = true;
       currentMatchId = 'em_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
 
-      const moneyInput = document.getElementById('emStartMoneyInput');
-      const parsedMoney = moneyInput ? parseInt(moneyInput.value, 10) : 1500;
-      const startMoney = (!isNaN(parsedMoney) && parsedMoney >= 0) ? Math.min(1000000, parsedMoney) : 1500;
-      if (moneyInput) moneyInput.value = String(startMoney);
+      const startMoney = Math.round(parseNum(document.getElementById('emStartMoneyInput')?.value, 1500, 0, 99999));
+      const interestRate = parseNum(document.getElementById('emInterestInput')?.value, 10, 0, 100);
+      const passGrowthRate = parseNum(document.getElementById('emPassGrowthInput')?.value, 22.5, 0, 200);
+      const passiveRate = parseNum(document.getElementById('emPassiveRateInput')?.value, 2.25, 0, 100);
 
-      const rateSel = document.getElementById('emInterestSelect');
-      const rate = rateSel ? Number(rateSel.value) || 10 : 10;
+      const mEl = document.getElementById('emStartMoneyInput');
+      if (mEl) mEl.value = String(startMoney);
+      const iEl = document.getElementById('emInterestInput');
+      if (iEl) iEl.value = String(interestRate);
+      const gEl = document.getElementById('emPassGrowthInput');
+      if (gEl) gEl.value = String(passGrowthRate);
+      const pEl = document.getElementById('emPassiveRateInput');
+      if (pEl) pEl.value = String(passiveRate);
 
       const list = Array.from(lobby.values()).slice(0, 6);
       const usedPawns = new Set(list.map(p => p.pawn || 'pawn'));
@@ -1223,12 +1303,18 @@
       lastSeenPopupSeq = 0;
       lastSfxSeq = 0;
 
+      const firstPassPreview = Math.round(startMoney / 5);
+
       state = {
         status: 'playing',
         matchId: currentMatchId,
         hostId: EXTRA_CLIENT_ID,
         startMoney,
-        interestRate: rate,
+        interestRate,
+        passGrowthRate,
+        passiveRate,
+        debtLimit: DEBT_LIMIT,
+        winTarget: WIN_TARGET,
         players: list.map((p, i) => ({
           id: p.id,
           name: p.name,
@@ -1237,8 +1323,8 @@
           color: P_COLORS[i % P_COLORS.length],
           pos: 0,
           money: startMoney,
-          loan: 0,
-          loanPasses: 0,
+          passCount: 0,
+          lastPassReward: 0,
           jailTurns: 0,
           bankrupt: false
         })),
@@ -1250,7 +1336,7 @@
         canRollAgain: false,
         parkPot: 150,
         winnerName: null,
-        log: [`🎉 ${getMyName()} 40 kareli 3D haritayı başlattı! Başlangıç: ${startMoney}₺ • Faiz: %${rate}`],
+        log: [`🎉 ${getMyName()} oyunu başlattı! Başlangıç: ${fmtMoney(startMoney)} • Borç Faizi: %${interestRate} • Geçiş: ${fmtMoney(firstPassPreview)} (+%${passGrowthRate}) • Pasif: %${passiveRate}`],
         sfxSeq: 1,
         sfxType: 'coin',
         animSeq: 0,
@@ -1261,9 +1347,9 @@
 
       pushPopup(
         '🏙️ EMLAK KRALI BAŞLADI!',
-        `Başlangıç Parası: ${startMoney}₺ • Kredi Faizi: %${rate}. İlk zar ${list[0].name} oyuncusunda!`,
+        `Başlangıç: ${fmtMoney(startMoney)} • Borç Faizi: %${interestRate} • İlk Geçiş: ${fmtMoney(firstPassPreview)} (+%${passGrowthRate}) • Pasif Gelir: %${passiveRate}`,
         'gold',
-        `${startMoney}₺`,
+        `Hedef: 100K₺`,
         'pos'
       );
 
@@ -1275,11 +1361,12 @@
     }
 
     function advanceTurn() {
+      if (state.status !== 'playing') return;
       const alive = state.players.filter(p => !p.bankrupt);
       if (alive.length <= 1) {
         state.status = 'finished';
         state.winnerName = alive[0] ? alive[0].name : null;
-        pushLog(`👑 ${state.winnerName || 'Kimse'} EMLAK KRALI OLDU!`);
+        pushLog(`👑 ${state.winnerName || 'Kimse'} SON KALAN OLARAK EMLAK KRALI OLDU!`);
         pushPopup('👑 EMLAK KRALI BELLİ OLDU!', `${state.winnerName || 'Kimse'} tüm rakiplerini eleyip oyunu kazandı!`, 'gold', 'ŞAMPİYON', 'pos');
         triggerSfx('win');
         return;
@@ -1297,15 +1384,13 @@
 
     function forceBankruptcy(p, reasonText) {
       if (p.bankrupt) return;
+      const wasCurrent = currentPlayer() && currentPlayer().id === p.id;
       p.bankrupt = true;
-      p.money = 0;
-      p.loan = 0;
-      p.loanPasses = 0;
       state.tiles.forEach(t => {
         if (t.owner === p.id) { t.owner = null; t.houses = 0; }
       });
       pushLog(`💀 ${p.name} ${reasonText}`);
-      pushPopup('💀 İFLAS BİLDİRİMİ!', `${p.name} ${reasonText}`, 'danger', 'ELENDİ', 'neg');
+      pushPopup('💀 İFLAS — ELENDİ!', `${p.name} ${reasonText}`, 'danger', `-10.000₺`, 'neg');
       triggerSfx('bad');
 
       const alive = state.players.filter(x => !x.bankrupt);
@@ -1315,68 +1400,108 @@
         pushLog(`👑 ${state.winnerName} SON KALAN OLARAK OYUNU KAZANDI!`);
         pushPopup('👑 OYUN BİTTİ!', `${state.winnerName} Emlak Kralı oldu!`, 'gold', 'KAZANAN', 'pos');
         triggerSfx('win');
-      } else if (currentPlayer().id === p.id) {
+      } else if (wasCurrent) {
         advanceTurn();
       }
     }
 
-    function getMinLoanNeeded(p) {
-      const deficit = Math.max(0, -p.money);
-      return Math.max(200, Math.ceil((deficit + 100) / 50) * 50);
-    }
+    // 100.000₺ kazanma ve -10.000₺ kaybetme kontrolü
+    function checkGameOutcomes() {
+      if (state.status !== 'playing') return true;
 
-    function canTakeLoanAmount(p, amount) {
-      return p.loanPasses < 3 && (p.loan + amount) <= getMaxLoanCap();
-    }
+      // Önce 100.000₺ hedefini kontrol et
+      const winner = state.players.find(p => !p.bankrupt && p.money >= state.winTarget);
+      if (winner) {
+        state.status = 'finished';
+        state.winnerName = winner.name;
+        pushLog(`🏆 ${winner.name} ${fmtMoney(winner.money)} ile ${fmtMoney(state.winTarget)} hedefine ulaştı ve KAZANDI!`);
+        pushPopup(
+          '🏆 100.000₺ HEDEFİNE ULAŞILDI!',
+          `${winner.name} ${fmtMoney(winner.money)} bakiyeyle Emlak Kralı oldu!`,
+          'gold',
+          'ŞAMPİYON',
+          'pos'
+        );
+        triggerSfx('win');
+        return true;
+      }
 
-    function checkDebtOrContinue(p) {
-      if (p.money >= 0) return false;
-      state.phase = 'debt';
-      pushLog(`⚠️ ${p.name} eksi bakiyede (${p.money}₺)! Bankadan kredi çekebilir veya mülk satabilir.`);
-      pushPopup(
-        '⚠️ NAKİT TÜKENDİ — KREDİ ŞANSI!',
-        `${p.name} ${Math.abs(p.money)}₺ açıkta kaldı! Bankadan kredi çekebilir veya mülk satabilir.`,
-        'danger',
-        `${p.money}₺`,
-        'neg'
-      );
-      return true;
-    }
-
-    function handlePassStart(p) {
-      p.money += 200;
-      pushLog(`🏁 ${p.name} Başlangıçtan geçti (+200₺)!`);
-      pushPopup('🏁 BAŞLANGIÇ MAAŞI', `${p.name} Başlangıç karesinden geçti ve maaşını aldı!`, 'money', '+200₺', 'pos');
-
-      if (p.loan > 0) {
-        p.loanPasses++;
-        if (p.loanPasses >= 3) {
-          if (p.money >= p.loan) {
-            const paid = p.loan;
-            p.money -= paid;
-            p.loan = 0;
-            p.loanPasses = 0;
-            pushLog(`✅ ${p.name} 3. Başlangıç geçişinde ${paid}₺ kredisini ödeyip kurtuldu!`);
-            pushPopup('✅ KREDİ SON GEÇİŞTE ÖDENDİ!', `${p.name} 3. Başlangıç geçişinde banka borcunu kapattı.`, 'gold', `-${paid}₺`, 'neg');
-            triggerSfx('coin');
-            return false;
-          } else {
-            const owed = p.loan;
-            forceBankruptcy(p, `3. Başlangıç geçişinde ${owed}₺ kredisini ödeyemedi ve BATTI!`);
-            return true;
-          }
-        } else {
-          pushLog(`🏦 ${p.name} kredi vadesi: ${p.loanPasses}/3 Başlangıç geçişi (Borç: ${p.loan}₺)`);
-          pushPopup(
-            `🏦 KREDİ VADE UYARISI (${p.loanPasses}/3)`,
-            `${p.name} Başlangıçtan geçti! Kalan borç: ${p.loan}₺. 3. geçişte ödenmezse iflas!`,
-            'chance',
-            `Borç: ${p.loan}₺`,
-            'neg'
-          );
+      // Sonra borcu 10.000₺'ye ulaşanları kontrol et
+      let curEliminated = false;
+      const curId = currentPlayer()?.id;
+      for (const p of state.players) {
+        if (!p.bankrupt && p.money <= -state.debtLimit) {
+          if (p.id === curId) curEliminated = true;
+          forceBankruptcy(p, `borcu ${fmtMoney(state.debtLimit)} sınırına ulaştı ve KAYBETTİ!`);
+          if (state.status !== 'playing') return true;
         }
       }
-      return false;
+      return curEliminated;
+    }
+
+    // Oyuncunun kendi turu bittiğinde borcu varsa ceza faizi uygula
+    function finishTurnWithDebtInterest(p) {
+      if (!p.bankrupt && p.money < 0 && state.interestRate > 0) {
+        const debt = -p.money;
+        const penalty = Math.max(1, Math.round(debt * (state.interestRate / 100)));
+        p.money -= penalty;
+        pushLog(`📉 ${p.name} tur sonu borç ceza faizi (%${state.interestRate}): -${fmtMoney(penalty)} → Bakiye: ${fmtMoney(p.money)}`);
+        pushPopup(
+          `📉 TUR SONU BORÇ FAİZİ (%${state.interestRate})`,
+          `${p.name} turunu borçlu kapattı! Borcuna ${fmtMoney(penalty)} faiz işledi (Toplam borç: ${fmtMoney(-p.money)}).`,
+          'danger',
+          `-${fmtMoney(penalty)}`,
+          'neg'
+        );
+        triggerSfx('bad');
+        if (checkGameOutcomes()) return;
+      }
+      advanceTurn();
+    }
+
+    // Başlangıçtan geçiş: İlk geçiş = Başlangıç/5, sonrakiler +%22.5 + pozitif bakiyeye %2.25 pasif gelir
+    function handlePassStart(p) {
+      p.passCount = (p.passCount || 0) + 1;
+      let rawReward = 0;
+      if (p.passCount === 1) {
+        rawReward = state.startMoney / 5;
+      } else {
+        rawReward = (p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100);
+      }
+      p.lastPassReward = rawReward;
+      const passReward = Math.round(rawReward);
+
+      // Bankada pozitif parası varsa pasif gelir ver; borçtaysa ekstra faiz bindirme
+      let passiveGain = 0;
+      if (p.money > 0 && state.passiveRate > 0) {
+        passiveGain = Math.round(p.money * (state.passiveRate / 100));
+      }
+
+      const wasInDebt = p.money < 0;
+      const totalGain = passReward + passiveGain;
+      p.money += totalGain;
+
+      if (passiveGain > 0) {
+        pushLog(`🏁 ${p.name} Başlangıç (#${p.passCount}): +${fmtMoney(passReward)} maaş + ${fmtMoney(passiveGain)} pasif gelir (%${state.passiveRate}) = +${fmtMoney(totalGain)}`);
+        pushPopup(
+          `🏁 BAŞLANGIÇ GEÇİŞİ (#${p.passCount})`,
+          `${p.name}: +${fmtMoney(passReward)} maaş ve bankadaki parasına +${fmtMoney(passiveGain)} (%${state.passiveRate}) pasif gelir aldı!`,
+          'money',
+          `+${fmtMoney(totalGain)}`,
+          'pos'
+        );
+      } else {
+        pushLog(`🏁 ${p.name} Başlangıç (#${p.passCount}): +${fmtMoney(passReward)} geçiş maaşı!`);
+        pushPopup(
+          `🏁 BAŞLANGIÇ GEÇİŞİ (#${p.passCount})`,
+          `${p.name} ${p.passCount}. geçiş maaşını aldı${wasInDebt ? ' (borçta olduğu için pasif gelir yok, ekstra faiz binmedi).' : '!'}`,
+          'money',
+          `+${fmtMoney(passReward)}`,
+          'pos'
+        );
+      }
+
+      return checkGameOutcomes();
     }
 
     function resolveLanding(p) {
@@ -1393,10 +1518,10 @@
         const gain = state.parkPot;
         p.money += gain;
         state.parkPot = 100;
-        pushLog(`🅿️ ${p.name} Serbest Park havuzundan +${gain}₺ kaptı!`);
-        pushPopup('🅿️ SERBEST PARK İKRAMİYESİ!', `${p.name} vergi havuzunda biriken tüm parayı topladı!`, 'gold', `+${gain}₺`, 'pos');
+        pushLog(`🅿️ ${p.name} Serbest Park havuzundan +${fmtMoney(gain)} kaptı!`);
+        pushPopup('🅿️ SERBEST PARK İKRAMİYESİ!', `${p.name} vergi havuzunda biriken tüm parayı topladı!`, 'gold', `+${fmtMoney(gain)}`, 'pos');
         triggerSfx('coin');
-        state.phase = 'end';
+        if (!checkGameOutcomes()) state.phase = 'end';
       } else if (def.type === 'gotojail') {
         p.pos = JAIL_POS;
         p.jailTurns = 3;
@@ -1408,10 +1533,10 @@
       } else if (def.type === 'tax') {
         p.money -= def.amount;
         state.parkPot += def.amount;
-        pushLog(`💸 ${p.name} ${def.amount}₺ ${def.name} ödedi.`);
-        pushPopup(`💸 ${def.name.toUpperCase()}`, `${p.name} vergi havuzuna ${def.amount}₺ vergi ödedi.`, 'danger', `-${def.amount}₺`, 'neg');
+        pushLog(`💸 ${p.name} ${fmtMoney(def.amount)} ${def.name} ödedi.`);
+        pushPopup(`💸 ${def.name.toUpperCase()}`, `${p.name} vergi havuzuna ${fmtMoney(def.amount)} vergi ödedi.`, 'danger', `-${fmtMoney(def.amount)}`, 'neg');
         triggerSfx('bad');
-        if (!checkDebtOrContinue(p)) state.phase = 'end';
+        if (!checkGameOutcomes()) state.phase = 'end';
       } else if (def.type === 'chance' || def.type === 'chest') {
         const card = CARDS[Math.floor(Math.random() * CARDS.length)];
         const isChance = def.type === 'chance';
@@ -1421,20 +1546,20 @@
 
         if (card.money) {
           p.money += card.money;
-          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${card.money}₺`, 'pos');
+          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${fmtMoney(card.money)}`, 'pos');
           triggerSfx('coin');
-          state.phase = 'end';
+          if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.tax) {
           p.money -= card.tax;
           state.parkPot += card.tax;
-          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${card.tax}₺`, 'neg');
+          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${fmtMoney(card.tax)}`, 'neg');
           triggerSfx('bad');
-          if (!checkDebtOrContinue(p)) state.phase = 'end';
+          if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.goStart) {
           p.pos = 0;
           pushPopup(title, `${p.name}: ${card.text}`, theme, 'BAŞLANGIÇ', 'pos');
-          const defaulted = handlePassStart(p);
-          if (!defaulted) {
+          const ended = handlePassStart(p);
+          if (!ended) {
             triggerSfx('coin');
             state.phase = 'end';
           }
@@ -1449,15 +1574,14 @@
           let totalGot = 0;
           state.players.forEach(o => {
             if (!o.bankrupt && o.id !== p.id) {
-              const pay = Math.min(Math.max(0, o.money), card.collectEach);
-              o.money -= pay;
-              p.money += pay;
-              totalGot += pay;
+              o.money -= card.collectEach;
+              p.money += card.collectEach;
+              totalGot += card.collectEach;
             }
           });
-          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${totalGot}₺`, 'pos');
+          pushPopup(title, `${p.name}: ${card.text}`, 'money', `+${fmtMoney(totalGot)}`, 'pos');
           triggerSfx('coin');
-          state.phase = 'end';
+          if (!checkGameOutcomes()) state.phase = 'end';
         } else if (card.payEach) {
           let totalPaid = 0;
           state.players.forEach(o => {
@@ -1467,16 +1591,16 @@
               totalPaid += card.payEach;
             }
           });
-          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${totalPaid}₺`, 'neg');
+          pushPopup(title, `${p.name}: ${card.text}`, 'danger', `-${fmtMoney(totalPaid)}`, 'neg');
           triggerSfx('bad');
-          if (!checkDebtOrContinue(p)) state.phase = 'end';
+          if (!checkGameOutcomes()) state.phase = 'end';
         } else {
           state.phase = 'end';
         }
       } else if (def.type === 'prop' || def.type === 'station' || def.type === 'util') {
         if (!st.owner) {
           state.phase = 'buy';
-          pushLog(`🏷️ ${p.name}, ${def.name} karesine geldi (${def.price}₺).`);
+          pushLog(`🏷️ ${p.name}, ${def.name} karesine geldi (${fmtMoney(def.price)}).`);
         } else if (st.owner === p.id) {
           pushLog(`🏠 ${p.name} kendi mülküne (${def.name}) uğradı.`);
           state.phase = 'end';
@@ -1485,16 +1609,16 @@
           const rent = calcRent(p.pos);
           p.money -= rent;
           if (owner && !owner.bankrupt) owner.money += rent;
-          pushLog(`💰 ${p.name}, ${owner ? owner.name : 'sahibine'} ${def.name} kirası olarak ${rent}₺ ödedi!`);
+          pushLog(`💰 ${p.name}, ${owner ? owner.name : 'sahibine'} ${def.name} kirası olarak ${fmtMoney(rent)} ödedi!`);
           pushPopup(
             '💰 KİRA ÖDEMESİ!',
             `${p.name} → ${owner ? owner.name : 'Sahibi'}: ${def.name} kirası kesildi.`,
             'danger',
-            `-${rent}₺`,
+            `-${fmtMoney(rent)}`,
             'neg'
           );
           triggerSfx('bad');
-          if (!checkDebtOrContinue(p)) state.phase = 'end';
+          if (!checkGameOutcomes()) state.phase = 'end';
         }
       }
     }
@@ -1505,11 +1629,11 @@
       if (!p || p.id !== playerId || p.bankrupt) return;
 
       if (cmd === 'pay_bail' && state.phase === 'roll' && p.jailTurns > 0) {
-        if (p.money >= 50) {
+        if (canSpend(p, 50)) {
           p.money -= 50;
           state.parkPot += 50;
           p.jailTurns = 0;
-          pushLog(`🔓 ${p.name} 50₺ kefalet ödeyerek Kodesten çıktı!`);
+          pushLog(`🔓 ${p.name} 50₺ kefalet ödeyerek Kodesten çıktı!${p.money < 0 ? ' (Borçla)' : ''}`);
           pushPopup('🔓 KEFALET ÖDENDİ', `${p.name} kefalet ödeyerek Kodesten çıktı!`, 'gold', '-50₺', 'neg');
           triggerSfx('coin');
           broadcastState();
@@ -1518,21 +1642,6 @@
       }
 
       if (cmd === 'roll' && (state.phase === 'roll' || (state.phase === 'end' && state.canRollAgain))) {
-        const isStartOfTurnRoll = (state.phase === 'roll');
-
-        if (isStartOfTurnRoll && p.loan > 0) {
-          const interest = Math.max(1, Math.round(p.loan * (state.interestRate / 100)));
-          p.loan += interest;
-          pushLog(`📈 ${p.name} tur faizi (+%${state.interestRate}): +${interest}₺ → Toplam borç: ${p.loan}₺`);
-          pushPopup(
-            `📈 KREDİ FAİZİ İŞLEDİ (%${state.interestRate})`,
-            `${p.name} oyuncusunun banka borcu +${interest}₺ arttı (Toplam borç: ${p.loan}₺).`,
-            'chance',
-            `+${interest}₺ Borç`,
-            'neg'
-          );
-        }
-
         const d1 = 1 + Math.floor(Math.random() * 6);
         const d2 = 1 + Math.floor(Math.random() * 6);
         const sum = d1 + d2;
@@ -1554,7 +1663,7 @@
               state.parkPot += 50;
               pushLog(`🔓 ${p.name} 3 tur dolduğu için 50₺ ödeyip çıktı (${d1}+${d2}).`);
               pushPopup('🔓 KODES CEZASI BİTTİ', `${p.name} 3 tur dolduğu için 50₺ ceza ödeyip çıktı.`, 'chance', '-50₺', 'neg');
-              if (checkDebtOrContinue(p)) {
+              if (checkGameOutcomes()) {
                 state.animSeq++;
                 state.lastAnim = { seq: state.animSeq, type: 'dice_only', playerId: p.id, fromPos: oldPos, steps: 0, finalPos: p.pos, dice: [d1, d2] };
                 broadcastState();
@@ -1592,12 +1701,12 @@
         p.pos = newPos;
         pushLog(`🎲 ${p.name} zar attı: ${d1} + ${d2} = ${sum}${isDouble ? ' (ÇİFT!)' : ''}`);
 
-        let defaultedOnStart = false;
+        let endedOnStart = false;
         if (passedStart) {
-          defaultedOnStart = handlePassStart(p);
+          endedOnStart = handlePassStart(p);
         }
 
-        if (!defaultedOnStart && !p.bankrupt) {
+        if (!endedOnStart && !p.bankrupt && state.status === 'playing') {
           resolveLanding(p);
         }
 
@@ -1618,11 +1727,18 @@
       if (cmd === 'buy' && state.phase === 'buy') {
         const def = BOARD_DEF[p.pos];
         const st = state.tiles[p.pos];
-        if (!st.owner && p.money >= def.price) {
+        if (!st.owner && canSpend(p, def.price)) {
+          const onDebt = p.money < def.price;
           p.money -= def.price;
           st.owner = p.id;
-          pushLog(`🏠 ${p.name}, ${def.name} mülkünü ${def.price}₺'ye satın aldı!`);
-          pushPopup('🏠 YENİ TAPU ALINDI!', `${p.name}, ${def.name} mülkünü satın aldı.`, 'chest', `-${def.price}₺`, 'neg');
+          pushLog(`🏠 ${p.name}, ${def.name} mülkünü ${fmtMoney(def.price)}'ye satın aldı!${onDebt ? ' (Borçla)' : ''}`);
+          pushPopup(
+            onDebt ? '💳 BORÇLA TAPU ALINDI!' : '🏠 YENİ TAPU ALINDI!',
+            `${p.name}, ${def.name} mülkünü ${onDebt ? 'borca girerek ' : ''}satın aldı.`,
+            onDebt ? 'chance' : 'chest',
+            `-${fmtMoney(def.price)}`,
+            'neg'
+          );
           triggerSfx('coin');
           state.phase = 'end';
           broadcastState();
@@ -1637,61 +1753,16 @@
         return;
       }
 
-      if (cmd === 'take_loan') {
-        const amount = Math.max(100, Math.floor(Number(arg) || 300));
-        if (canTakeLoanAmount(p, amount)) {
-          p.money += amount;
-          p.loan += amount;
-          pushLog(`🏦 ${p.name} bankadan ${amount}₺ kredi çekti! (Toplam borç: ${p.loan}₺, Faiz: %${state.interestRate})`);
-          pushPopup(
-            '🏦 BANKA KREDİSİ ÇEKİLDİ!',
-            `${p.name} kredi aldı (Tur başı %${state.interestRate} faiz • Vade: ${p.loanPasses}/3 geçiş).`,
-            'gold',
-            `+${amount}₺`,
-            'pos'
-          );
-          triggerSfx('coin');
-          if (state.phase === 'debt' && p.money >= 0) state.phase = 'end';
-          broadcastState();
-        }
-        return;
-      }
-
-      if (cmd === 'repay_loan' && p.loan > 0) {
-        const reqAmt = arg === 'all' ? p.loan : Math.min(p.loan, Math.floor(Number(arg) || 100));
-        if (reqAmt > 0 && p.money >= reqAmt) {
-          p.money -= reqAmt;
-          p.loan -= reqAmt;
-          if (p.loan <= 0) {
-            p.loan = 0;
-            p.loanPasses = 0;
-            pushLog(`✅ ${p.name} banka kredisini tamamen kapattı (-${reqAmt}₺)!`);
-            pushPopup('✅ KREDİ KAPATILDI!', `${p.name} tüm banka borcunu ödeyip sıfırladı!`, 'money', `-${reqAmt}₺`, 'pos');
-          } else {
-            pushLog(`💳 ${p.name} krediden ${reqAmt}₺ ödedi (Kalan borç: ${p.loan}₺).`);
-            pushPopup('💳 KREDİ TAKSİDİ ÖDENDİ', `${p.name} borcundan ${reqAmt}₺ ödedi (Kalan: ${p.loan}₺).`, 'chest', `-${reqAmt}₺`, 'neg');
-          }
-          triggerSfx('coin');
-          broadcastState();
-        }
-        return;
-      }
-
-      if (cmd === 'declare_bankrupt' && state.phase === 'debt') {
-        forceBankruptcy(p, 'borçlarını ödeyemedi ve iflas etti!');
-        broadcastState();
-        return;
-      }
-
-      if (cmd === 'build' && typeof arg === 'number' && state.phase !== 'debt') {
+      if (cmd === 'build' && typeof arg === 'number') {
         const def = BOARD_DEF[arg];
         const st = state.tiles[arg];
-        if (def && def.type === 'prop' && st.owner === p.id && ownsFullGroup(p.id, def.group) && st.houses < 4 && p.money >= def.houseCost) {
+        if (def && def.type === 'prop' && st.owner === p.id && ownsFullGroup(p.id, def.group) && st.houses < 4 && canSpend(p, def.houseCost)) {
+          const onDebt = p.money < def.houseCost;
           p.money -= def.houseCost;
           st.houses++;
           const label = st.houses === 4 ? '🏨 OTEL' : `🏠 ${st.houses}. Ev`;
-          pushLog(`🏗️ ${p.name}, ${def.name} üzerine ${label} dikti (-${def.houseCost}₺)!`);
-          pushPopup('🏗️ İNŞAAT TAMAMLANDI!', `${p.name}, ${def.name} üzerine ${label} dikti!`, 'gold', `-${def.houseCost}₺`, 'neg');
+          pushLog(`🏗️ ${p.name}, ${def.name} üzerine ${label} dikti (-${fmtMoney(def.houseCost)})${onDebt ? ' (Borçla)' : ''}!`);
+          pushPopup('🏗️ İNŞAAT TAMAMLANDI!', `${p.name}, ${def.name} üzerine ${label} dikti!`, 'gold', `-${fmtMoney(def.houseCost)}`, 'neg');
           triggerSfx('coin');
           broadcastState();
         }
@@ -1706,17 +1777,17 @@
           p.money += refund;
           st.owner = null;
           st.houses = 0;
-          pushLog(`💵 ${p.name}, ${def.name} tapusunu bankaya sattı (+${refund}₺).`);
-          pushPopup('💵 TAPU SATILDI', `${p.name}, ${def.name} mülkünü bankaya sattı.`, 'chance', `+${refund}₺`, 'pos');
+          pushLog(`💵 ${p.name}, ${def.name} tapusunu bankaya sattı (+${fmtMoney(refund)}).`);
+          pushPopup('💵 TAPU SATILDI', `${p.name}, ${def.name} mülkünü bankaya sattı.`, 'chance', `+${fmtMoney(refund)}`, 'pos');
           triggerSfx('coin');
-          if (state.phase === 'debt' && p.money >= 0) state.phase = 'end';
+          checkGameOutcomes();
           broadcastState();
         }
         return;
       }
 
       if (cmd === 'end' && state.phase === 'end') {
-        advanceTurn();
+        finishTurnWithDebtInterest(p);
         broadcastState();
       }
     }
@@ -1741,38 +1812,34 @@
         const cur = currentPlayer();
         if (!cur || cur.id !== p.id) return;
 
-        const baseMoney = typeof state.startMoney === 'number' ? state.startMoney : 1500;
-        const reserve = Math.min(180, Math.floor(baseMoney * 0.25));
+        // Botlar çok yüksek borca (ör. -6000₺ altına) düşmemek için mülk satabilir, ama makul borca girip alım yapabilir
+        const botDebtComfort = -Math.min(3500, Math.round(state.debtLimit * 0.35));
 
-        if (state.phase === 'debt') {
-          const need = getMinLoanNeeded(cur);
-          if (canTakeLoanAmount(cur, need)) {
-            executeHostCmd(cur.id, 'take_loan', need);
-          } else {
-            const owned = state.tiles.find(t => t.owner === cur.id);
-            if (owned) executeHostCmd(cur.id, 'sell', owned.idx);
-            else executeHostCmd(cur.id, 'declare_bankrupt');
-          }
-        } else if (state.phase === 'roll') {
-          if (cur.loan > 0 && cur.money >= cur.loan + 150) {
-            executeHostCmd(cur.id, 'repay_loan', 'all');
-          } else if (cur.jailTurns > 0 && cur.money >= 150) {
+        if (state.phase === 'roll') {
+          if (cur.jailTurns > 0 && cur.money > -1500 && canSpend(cur, 50)) {
             executeHostCmd(cur.id, 'pay_bail');
           } else {
             executeHostCmd(cur.id, 'roll');
           }
         } else if (state.phase === 'buy') {
           const def = BOARD_DEF[cur.pos];
-          if (cur.money - def.price >= reserve && cur.loan === 0) executeHostCmd(cur.id, 'buy');
-          else executeHostCmd(cur.id, 'pass');
+          if (canSpend(cur, def.price) && (cur.money - def.price >= botDebtComfort)) {
+            executeHostCmd(cur.id, 'buy');
+          } else {
+            executeHostCmd(cur.id, 'pass');
+          }
         } else if (state.phase === 'end') {
-          if (cur.loan > 0 && cur.money >= cur.loan + 120) {
-            executeHostCmd(cur.id, 'repay_loan', 'all');
-            return;
+          // Borç çok yükseldiyse bot bir mülk satıp nefes alsın
+          if (cur.money < -state.debtLimit * 0.72) {
+            const owned = state.tiles.find(t => t.owner === cur.id);
+            if (owned) {
+              executeHostCmd(cur.id, 'sell', owned.idx);
+              return;
+            }
           }
           const upgradable = state.tiles.find(t => {
             const d = BOARD_DEF[t.idx];
-            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && cur.money >= d.houseCost + reserve + 60 && cur.loan === 0;
+            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && canSpend(cur, d.houseCost) && (cur.money - d.houseCost >= botDebtComfort);
           });
           if (upgradable) {
             executeHostCmd(cur.id, 'build', upgradable.idx);
@@ -1832,23 +1899,24 @@
       if (def.type !== 'prop' && def.type !== 'station' && def.type !== 'util') {
         box.innerHTML = `
           <div style="font-weight:700; color:#fde047; margin-bottom:4px;">${def.icon || ''} ${def.name}</div>
-          <div>${def.desc || (def.amount ? `Bu kareye gelen ${def.amount}₺ vergi öder.` : '')}</div>
+          <div>${def.desc || (def.amount ? `Bu kareye gelen ${fmtMoney(def.amount)} vergi öder.` : '')}</div>
         `;
         return;
       }
 
       const grp = GROUPS[def.group];
       const fullSet = st.owner ? ownsFullGroup(st.owner, def.group) : false;
-      const canBuild = isMyTurn && state.phase !== 'debt' && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && fullSet && st.houses < 4 && curP.money >= def.houseCost;
+      const canBuild = isMyTurn && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && fullSet && st.houses < 4 && canSpend(curP, def.houseCost);
+      const buildOnDebt = canBuild && curP.money < def.houseCost;
       const canSell = isMyTurn && st.owner === EXTRA_CLIENT_ID;
 
       let rentDisplay = '';
       if (def.type === 'util') {
         rentDisplay = 'Zar × 5₺ (2 kurum: ×12₺)';
       } else if (def.type === 'station') {
-        rentDisplay = st.owner ? `${calcRent(selectedTile)}₺ (25/50/100/200₺)` : '25 / 50 / 100 / 200₺';
+        rentDisplay = st.owner ? `${fmtMoney(calcRent(selectedTile))} (25/50/100/200₺)` : '25 / 50 / 100 / 200₺';
       } else {
-        rentDisplay = `${st.owner ? calcRent(selectedTile) : def.rent}₺`;
+        rentDisplay = fmtMoney(st.owner ? calcRent(selectedTile) : def.rent);
       }
 
       const housesText = def.type === 'prop'
@@ -1863,12 +1931,12 @@
           <b style="color:#f8fafc; font-size:13px;">${def.name}</b>
           <span style="font-size:10px; color:#94a3b8;">(${grp.name})</span>
         </div>
-        <div>💰 Fiyat: <b>${def.price}₺</b> • 🧾 Kira: <b style="color:#34d399;">${rentDisplay}</b></div>
+        <div>💰 Fiyat: <b>${fmtMoney(def.price)}</b> • 🧾 Kira: <b style="color:#34d399;">${rentDisplay}</b></div>
         <div>👤 Sahibi: <b style="color:${owner ? owner.color : '#94a3b8'};">${owner ? esc(owner.name) : 'Banka (Satılık)'}</b></div>
         <div>🏗️ Yapı: <b>${housesText}</b></div>
-        ${def.type === 'prop' ? `<div style="font-size:10.5px; color:#94a3b8;">Ev ücreti: ${def.houseCost}₺ (Aynı renkten ${neededCount} tapuyu toplayınca açılır!)</div>` : ''}
+        ${def.type === 'prop' ? `<div style="font-size:10.5px; color:#94a3b8;">Ev ücreti: ${fmtMoney(def.houseCost)} (Aynı renkten ${neededCount} tapuyu toplayınca açılır!)</div>` : ''}
         <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          ${canBuild ? `<button style="background:#059669; padding:5px 9px; font-size:11px; flex:1;" id="btnEmBuild">🏗️ ${st.houses === 3 ? 'Otel Dik' : 'Ev Kur'} (${def.houseCost}₺)</button>` : ''}
+          ${canBuild ? `<button style="background:${buildOnDebt ? '#d97706' : '#059669'}; padding:5px 9px; font-size:11px; flex:1;" id="btnEmBuild">🏗️ ${st.houses === 3 ? 'Otel Dik' : 'Ev Kur'} (${fmtMoney(def.houseCost)}${buildOnDebt ? ' • Borçla' : ''})</button>` : ''}
           ${canSell ? `<button style="background:#b91c1c; padding:5px 9px; font-size:11px;" id="btnEmSell">💵 Sat</button>` : ''}
         </div>
       `;
@@ -1907,26 +1975,35 @@
           </div>
         `).join('');
       } else {
-        playersEl.innerHTML = state.players.map((p, i) => `
-          <div class="em-player-row ${state.status === 'playing' && i === state.turnIdx ? 'active-turn' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-              <div style="display:flex; align-items:center; gap:5px; min-width:0;">
-                <span class="snake-dot" style="background:${p.color};"></span>
-                <span>${getPawnIcon(p.pawn)}</span>
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:105px;">
-                  ${esc(p.name)}${p.jailTurns > 0 ? ' 🚓' : ''}
-                </span>
+        playersEl.innerHTML = state.players.map((p, i) => {
+          const nextPass = getNextPassReward(p);
+          return `
+            <div class="em-player-row ${state.status === 'playing' && i === state.turnIdx ? 'active-turn' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                  <span class="snake-dot" style="background:${p.color};"></span>
+                  <span>${getPawnIcon(p.pawn)}</span>
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:108px;">
+                    ${esc(p.name)}${p.jailTurns > 0 ? ' 🚓' : ''}
+                  </span>
+                </div>
+                <b style="color:${p.money < 0 ? '#f87171' : '#fde047'}; white-space:nowrap;">${p.bankrupt ? 'İFLAS' : fmtMoney(p.money)}</b>
               </div>
-              <b style="color:${p.money < 0 ? '#f87171' : '#fde047'}; white-space:nowrap;">${p.bankrupt ? 'İFLAS' : p.money + '₺'}</b>
+              ${!p.bankrupt && p.money < 0 ? `
+                <div class="em-debt-tag">
+                  <span>📉 Borç: <b>${fmtMoney(-p.money)}</b></span>
+                  <span>Limit: 10K₺</span>
+                </div>
+              ` : ''}
+              ${!p.bankrupt ? `
+                <div class="em-pass-tag">
+                  <span>🏁 Geçiş: ${p.passCount || 0}</span>
+                  <span>Sonraki: +${fmtMoney(nextPass)}</span>
+                </div>
+              ` : ''}
             </div>
-            ${!p.bankrupt && p.loan > 0 ? `
-              <div class="em-loan-tag">
-                <span>🏦 Borç: <b>${p.loan}₺</b></span>
-                <span>Geçiş: <b>${p.loanPasses}/3</b></span>
-              </div>
-            ` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       boardEl.innerHTML = '';
@@ -1938,7 +2015,7 @@
         const pos = tileGridPos(def.idx);
         const isCorner = (def.idx % 10 === 0);
         const owner = st.owner ? state.players.find(p => p.id === st.owner) : null;
-        const canUp = isMyTurn && !isAnimating && state.phase !== 'debt' && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && ownsFullGroup(EXTRA_CLIENT_ID, def.group) && st.houses < 4 && curP.money >= def.houseCost;
+        const canUp = isMyTurn && !isAnimating && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && ownsFullGroup(EXTRA_CLIENT_ID, def.group) && st.houses < 4 && canSpend(curP, def.houseCost);
 
         const tile = document.createElement('div');
         tile.dataset.idx = String(def.idx);
@@ -1964,7 +2041,7 @@
           <div class="em-bar" style="background:${barColor};">${houseBadge}</div>
           ${owner ? `<span class="em-owner-dot" style="background:${owner.color};" title="Sahibi: ${esc(owner.name)}"></span>` : ''}
           <div class="em-tile-body">
-            ${def.icon ? `<div style="font-size:11px; line-height:1;">${def.icon}</div>` : ''}
+            ${def.icon ? `<div style="font-size:13px; line-height:1;">${def.icon}</div>` : ''}
             <div class="em-name">${def.name}</div>
             ${subText ? `<div class="em-price">${subText}</div>` : ''}
           </div>
@@ -1978,58 +2055,43 @@
 
       let actionHtml = '';
       if (state.status === 'lobby') {
-        actionHtml = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center;">Yukarıdan <b>3D Piyonunu</b> ve <b>Başlangıç Parasını</b> seçip oyunu başlat!</div>`;
+        actionHtml = `<div style="font-size:13px; color:#cbd5e1; text-align:center;">Yukarıdaki <b>Başlangıç Parası</b> ve <b>Faiz/Pasif Gelir %</b> ayarlarını seçip oyunu başlat!</div>`;
       } else if (state.status === 'finished') {
-        actionHtml = `<div style="font-size:18px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
+        actionHtml = `<div style="font-size:20px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
       } else if (isAnimating) {
-        actionHtml = `<div style="font-size:12.5px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
+        actionHtml = `<div style="font-size:13px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
       } else if (isMyTurn) {
-        if (state.phase === 'debt') {
-          const minLoan = getMinLoanNeeded(curP);
-          const bigLoan = minLoan + 400;
-          const canMin = canTakeLoanAmount(curP, minLoan);
-          const canBig = canTakeLoanAmount(curP, bigLoan);
-          actionHtml = `
-            <div class="em-debt-alert">
-              ⚠️ <b>${Math.abs(curP.money)}₺</b> açığın var! Kredi çek (Faiz: %${state.interestRate}) veya mülküne tıklayıp sat.
-            </div>
-            ${canMin ? `<button style="background:#059669;" id="actLoanMin">🏦 Kredi Çek (${minLoan}₺)</button>` : ''}
-            ${canBig ? `<button style="background:#2563eb;" id="actLoanBig">🏦 Büyük Kredi (${bigLoan}₺)</button>` : ''}
-            <button style="background:#b91c1c;" id="actBankrupt">🏳️ İflas Et</button>
-          `;
-        } else if (state.phase === 'roll') {
+        if (state.phase === 'roll') {
           if (curP.jailTurns > 0) {
+            const bailAllowed = canSpend(curP, 50);
+            const bailDebt = curP.money < 50;
             actionHtml = `
               <button style="background:#2563eb;" id="actRoll">🎲 Çift Zar Dene</button>
-              ${curP.money >= 50 ? `<button style="background:#d97706;" id="actBail">🔓 50₺ Kefalet Öde</button>` : ''}
+              ${bailAllowed ? `<button style="background:#d97706;" id="actBail">🔓 50₺ Kefalet Öde${bailDebt ? ' (Borçla)' : ''}</button>` : ''}
             `;
           } else {
             actionHtml = `<button style="background:#059669;" id="actRoll">🎲 Zar At</button>`;
           }
-          if (curP.loan > 0 && curP.money >= curP.loan) {
-            actionHtml += `<button style="background:#0d9488;" id="actRepayAll">💳 Krediyi Kapat (${curP.loan}₺)</button>`;
-          } else if (curP.loan > 0 && curP.money >= 100) {
-            actionHtml += `<button style="background:#0d9488;" id="actRepay100">💳 100₺ Borç Öde</button>`;
-          }
         } else if (state.phase === 'buy') {
           const d = BOARD_DEF[curP.pos];
-          const afford = curP.money >= d.price;
+          const canBuy = canSpend(curP, d.price);
+          const onDebt = curP.money < d.price;
+          const buyBg = !canBuy ? '#475569' : (onDebt ? '#d97706' : '#059669');
+          const buyLabel = !canBuy
+            ? `🚫 ${d.name} (Borç Limiti Aşılır)`
+            : `🏠 ${d.name} Al (${fmtMoney(d.price)}${onDebt ? ' • Borçla' : ''})`;
           actionHtml = `
-            <button style="background:${afford ? '#059669' : '#475569'};" id="actBuy" ${afford ? '' : 'disabled'}>🏠 ${d.name} Al (${d.price}₺)</button>
+            <button style="background:${buyBg};" id="actBuy" ${canBuy ? '' : 'disabled'}>${buyLabel}</button>
             <button style="background:#475569;" id="actPass">⏭️ Pas Geç</button>
           `;
         } else if (state.phase === 'end') {
+          const endWarn = curP.money < 0 ? ` (Faiz -%${state.interestRate})` : '';
           actionHtml = state.canRollAgain
             ? `<button style="background:#2563eb;" id="actRoll">🎲 Çift Attın! Tekrar Zar At</button>`
-            : `<button style="background:#d97706;" id="actEnd">✅ Sırayı Bitir</button>`;
-          if (curP.loan > 0 && curP.money >= curP.loan) {
-            actionHtml += `<button style="background:#0d9488;" id="actRepayAll">💳 Krediyi Kapat (${curP.loan}₺)</button>`;
-          } else if (curP.loan > 0 && curP.money >= 100) {
-            actionHtml += `<button style="background:#0d9488;" id="actRepay100">💳 100₺ Borç Öde</button>`;
-          }
+            : `<button style="background:${curP.money < 0 ? '#dc2626' : '#d97706'};" id="actEnd">✅ Sırayı Bitir${endWarn}</button>`;
         }
       } else {
-        actionHtml = `<div style="font-size:12.5px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
+        actionHtml = `<div style="font-size:13px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
       }
 
       const d1Face = DICE_FACES[(visualDice[0] || 1) - 1] || '⚀';
@@ -2048,20 +2110,21 @@
         : `<div class="em-dice-wrap">
              <div class="em-dice-row" id="emDiceRow">
                <div class="em-die ${dieCls}" id="emDie1">${d1Face}</div>
-               <div style="font-size:18px; font-weight:800; color:#94a3b8;">+</div>
+               <div style="font-size:20px; font-weight:800; color:#94a3b8;">+</div>
                <div class="em-die ${dieCls}" id="emDie2">${d2Face}</div>
              </div>
            </div>`;
 
       center.innerHTML = `
         <div class="em-center-top">
-          <div style="font-size:13px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
+          <div style="font-size:14px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
             ${state.status === 'playing' ? `🎯 Sıra: ${getPawnIcon(curP.pawn)} ${esc(curP.name)}` : '🏙️ EMLAK KRALI (3D)'}
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#34d399;">💵 ${state.startMoney}₺</span>
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#93c5fd;">🏦 %${state.interestRate}</span>
-            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#fde047;">🅿️ Havuz: ${state.parkPot}₺</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#f87171;">📉 Borç %${state.interestRate}</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#34d399;">📈 Geçiş +%${state.passGrowthRate}</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#93c5fd;">🏦 Pasif %${state.passiveRate}</span>
+            <span style="font-size:11px; background:#1e293b; padding:3px 8px; border-radius:10px; color:#fde047;">🅿️ Havuz: ${fmtMoney(state.parkPot)}</span>
           </div>
         </div>
 
@@ -2081,14 +2144,6 @@
       bind('actBuy', () => dispatchCmd('buy'));
       bind('actPass', () => dispatchCmd('pass'));
       bind('actEnd', () => dispatchCmd('end'));
-      bind('actBankrupt', () => dispatchCmd('declare_bankrupt'));
-      bind('actRepayAll', () => dispatchCmd('repay_loan', 'all'));
-      bind('actRepay100', () => dispatchCmd('repay_loan', 100));
-      if (curP) {
-        const minL = getMinLoanNeeded(curP);
-        bind('actLoanMin', () => dispatchCmd('take_loan', minL));
-        bind('actLoanBig', () => dispatchCmd('take_loan', minL + 400));
-      }
 
       renderInspector();
 
@@ -2097,7 +2152,6 @@
       }
     }
 
-    // Üst bar olayları
     const pawnSel = document.getElementById('emPawnSelect');
     if (pawnSel) {
       pawnSel.onchange = () => {
