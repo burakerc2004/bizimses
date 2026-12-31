@@ -1,97 +1,9 @@
 (function () {
-  // === EK STİLLER (ODA SOHBETİ + MAYIN TARLASI + 40 KARELİ EMLAK KRALI & POPUP BİLDİRİMLERİ) ===
-  if (!document.getElementById('bizimses-extra-v6-css')) {
+  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + 40 KARELİ EMLAK KRALI) ===
+  if (!document.getElementById('bizimses-extra-v8-css')) {
     const st = document.createElement('style');
-    st.id = 'bizimses-extra-v6-css';
+    st.id = 'bizimses-extra-v8-css';
     st.textContent = `
-      /* ODA YAZILI SOHBET PANELİ */
-      #voiceView.has-room-chat {
-        flex-direction: row !important;
-        gap: 14px;
-      }
-      .voice-left-col {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        min-width: 0;
-      }
-      .room-chat-panel {
-        width: 280px;
-        flex-shrink: 0;
-        background: rgba(17, 24, 39, 0.92);
-        border: 1px solid #334155;
-        border-radius: 12px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        transition: width 0.2s ease;
-      }
-      .room-chat-panel.collapsed { width: 44px; }
-      .room-chat-panel.collapsed .rc-body,
-      .room-chat-panel.collapsed .rc-form,
-      .room-chat-panel.collapsed .rc-title-text { display: none; }
-      .rc-header {
-        padding: 10px 12px;
-        background: #1e293b;
-        border-bottom: 1px solid #334155;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        font-size: 13px;
-        font-weight: 700;
-        color: #93c5fd;
-      }
-      .rc-toggle-btn {
-        background: #334155; color: #e2e8f0;
-        padding: 3px 7px; font-size: 11px; border-radius: 6px;
-      }
-      .rc-toggle-btn:hover { background: #475569; }
-      .rc-body {
-        flex: 1; overflow-y: auto; padding: 10px;
-        display: flex; flex-direction: column; gap: 8px; user-select: text;
-      }
-      .rc-empty {
-        margin: auto; text-align: center; font-size: 12px; color: #64748b; padding: 16px;
-      }
-      .rc-msg {
-        background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-        padding: 7px 9px; max-width: 94%; align-self: flex-start; word-break: break-word;
-      }
-      .rc-msg.mine { background: #1d4ed8; border-color: #3b82f6; align-self: flex-end; }
-      .rc-msg-head {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 8px; margin-bottom: 3px; font-size: 10.5px; color: #cbd5e1;
-      }
-      .rc-msg.mine .rc-msg-head { color: #dbeafe; }
-      .rc-msg-author { font-weight: 700; }
-      .rc-msg-actions { display: flex; align-items: center; gap: 5px; }
-      .rc-del-btn {
-        background: rgba(15, 23, 42, 0.45); color: #fecaca;
-        padding: 1px 5px; font-size: 10px; border-radius: 5px;
-        cursor: pointer; border: 1px solid rgba(248, 113, 113, 0.35);
-      }
-      .rc-del-btn:hover { background: #dc2626; color: #fff; }
-      .rc-msg-text { font-size: 12.5px; color: #f8fafc; line-height: 1.38; white-space: pre-wrap; }
-      .rc-form {
-        padding: 8px; background: #1e293b; border-top: 1px solid #334155;
-        display: flex; gap: 6px;
-      }
-      .rc-form input {
-        margin: 0; padding: 8px 10px; font-size: 12.5px; flex: 1;
-        background: #0f172a; border: 1px solid #475569; border-radius: 8px; color: #fff;
-      }
-      .rc-send-btn {
-        background: #2563eb; padding: 8px 12px; font-size: 12px;
-        border-radius: 8px; white-space: nowrap;
-      }
-      .rc-send-btn:hover { background: #1d4ed8; }
-      .chat-unread-pill {
-        background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
-        padding: 1px 6px; border-radius: 10px; margin-left: auto;
-      }
-
       /* MAYIN TARLASI */
       .ms-toolbar {
         display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center;
@@ -129,6 +41,16 @@
       .ms-n8 { color: #cbd5e1; }
 
       /* ONLINE EMLAK KRALI (11x11 — 40 KARELİ BÜYÜK HARİTA) */
+      .em-money-input-wrap {
+        display: flex; align-items: center; gap: 4px;
+        background: #0f172a; border: 1px solid #475569; border-radius: 8px;
+        padding: 0 8px; height: 31px; font-size: 12px; color: #34d399;
+      }
+      .em-money-input-wrap:focus-within { border-color: #3b82f6; }
+      .em-money-input-wrap input {
+        width: 72px; margin: 0; padding: 3px 2px; border: none; background: transparent;
+        color: #fff; font-size: 12px; font-weight: 700; text-align: right; outline: none;
+      }
       .emlak-wrap {
         display: flex; gap: 14px; align-items: flex-start; justify-content: center;
         flex-wrap: wrap; width: 100%;
@@ -316,7 +238,7 @@
     document.head.appendChild(st);
   }
 
-  // === ORTAK SES MOTORU ===
+  // === OYUN SES EFEKTLERİ ===
   let extraAudioCtx = null;
   function getAudio() {
     if (!extraAudioCtx) {
@@ -346,18 +268,6 @@
     } catch (e) {}
   }
 
-  function playJoinChime() {
-    tone(523.25, 0.14, 'sine', 0.11, 0);
-    tone(659.25, 0.14, 'sine', 0.11, 0.08);
-    tone(783.99, 0.22, 'triangle', 0.11, 0.16);
-  }
-
-  function playLeaveChime() {
-    tone(493.88, 0.14, 'sine', 0.10, 0);
-    tone(329.63, 0.24, 'triangle', 0.10, 0.10);
-  }
-
-  function playChatPop() { tone(720, 0.07, 'sine', 0.06, 0); }
   function playTick() { tone(620, 0.05, 'sine', 0.07); }
   function playStep(i) { tone(420 + (i % 4) * 45, 0.055, 'triangle', 0.08); }
   function playCoin() { tone(880, 0.1, 'triangle', 0.12, 0); tone(1174.66, 0.16, 'triangle', 0.12, 0.07); }
@@ -377,270 +287,9 @@
     return (window.getMyUsername ? window.getMyUsername() : 'Oyuncu') || 'Oyuncu';
   }
 
-  function formatHHMM(date) {
-    const h = String(date.getHours()).padStart(2, '0');
-    const m = String(date.getMinutes()).padStart(2, '0');
-    return `${h}:${m}`;
-  }
-
   const EXTRA_CLIENT_ID = 'ex_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
 
-  // =========================================================================
-  // 1. ÖZELLİK: ODA YAZILI SOHBETİ (CHAT) + MESAJ SİLME + OKUNMAMIŞ SAYACI
-  // =========================================================================
-  let currentChatRoomId = 'genel';
-  const chatHistoryByRoom = {};
-  let unreadChatCount = 0;
-
-  function getRoomMsgs(roomId) {
-    if (!chatHistoryByRoom[roomId]) chatHistoryByRoom[roomId] = [];
-    return chatHistoryByRoom[roomId];
-  }
-
-  function updateUnreadBadge() {
-    const voiceTabBtn = document.getElementById('tabVoiceBtn');
-    if (!voiceTabBtn) return;
-    let badge = voiceTabBtn.querySelector('.chat-unread-pill');
-    if (unreadChatCount > 0) {
-      if (!badge) {
-        badge = document.createElement('span');
-        badge.className = 'chat-unread-pill';
-        voiceTabBtn.appendChild(badge);
-      }
-      badge.textContent = String(unreadChatCount);
-    } else if (badge) {
-      badge.remove();
-    }
-  }
-
-  function renderRoomChat() {
-    const body = document.getElementById('rcBody');
-    if (!body) return;
-    const msgs = getRoomMsgs(currentChatRoomId);
-
-    if (!msgs.length) {
-      body.innerHTML = `<div class="rc-empty">💬 Bu odada henüz mesaj yok.<br>Aşağıdan arkadaşlarına yazabilirsin!</div>`;
-      return;
-    }
-
-    body.innerHTML = msgs.map(m => {
-      const isMine = m.senderId === EXTRA_CLIENT_ID;
-      return `
-        <div class="rc-msg ${isMine ? 'mine' : ''}" data-msgid="${esc(m.id)}">
-          <div class="rc-msg-head">
-            <span class="rc-msg-author">${esc(m.senderName)}${isMine ? ' (Sen)' : ''}</span>
-            <span class="rc-msg-actions">
-              <span>${esc(m.time)}</span>
-              ${isMine ? `<button class="rc-del-btn" data-del="${esc(m.id)}" title="Mesajı Herkesten Sil">🗑️</button>` : ''}
-            </span>
-          </div>
-          <div class="rc-msg-text">${esc(m.text)}</div>
-        </div>
-      `;
-    }).join('');
-
-    body.querySelectorAll('.rc-del-btn').forEach(btn => {
-      btn.onclick = () => deleteChatMessage(btn.dataset.del);
-    });
-
-    body.scrollTop = body.scrollHeight;
-  }
-
-  function sendChatMessage() {
-    const input = document.getElementById('rcInput');
-    if (!input) return;
-    const text = input.value.trim();
-    if (!text) return;
-
-    const msg = {
-      id: `${EXTRA_CLIENT_ID}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      roomId: currentChatRoomId,
-      senderId: EXTRA_CLIENT_ID,
-      senderName: getMyName(),
-      text: text.slice(0, 400),
-      time: formatHHMM(new Date())
-    };
-
-    const arr = getRoomMsgs(currentChatRoomId);
-    arr.push(msg);
-    if (arr.length > 120) arr.shift();
-
-    input.value = '';
-    renderRoomChat();
-
-    if (window.broadcastGameEvent) {
-      window.broadcastGameEvent({ game: 'chat', action: 'msg', msg });
-    }
-  }
-
-  function deleteChatMessage(msgId) {
-    const arr = getRoomMsgs(currentChatRoomId);
-    const idx = arr.findIndex(m => m.id === msgId && m.senderId === EXTRA_CLIENT_ID);
-    if (idx === -1) return;
-
-    arr.splice(idx, 1);
-    renderRoomChat();
-
-    if (window.broadcastGameEvent) {
-      window.broadcastGameEvent({
-        game: 'chat',
-        action: 'delete',
-        roomId: currentChatRoomId,
-        msgId,
-        senderId: EXTRA_CLIENT_ID
-      });
-    }
-  }
-
-  function handleRemoteChat(payload, senderName) {
-    if (payload.action === 'msg' && payload.msg) {
-      const m = payload.msg;
-      const roomId = m.roomId || currentChatRoomId;
-      const arr = getRoomMsgs(roomId);
-      if (arr.some(x => x.id === m.id)) return;
-      arr.push({
-        id: m.id,
-        roomId,
-        senderId: m.senderId || 'remote',
-        senderName: m.senderName || senderName || 'Arkadaş',
-        text: String(m.text || '').slice(0, 400),
-        time: m.time || formatHHMM(new Date())
-      });
-      if (arr.length > 120) arr.shift();
-      playChatPop();
-
-      const voiceView = document.getElementById('voiceView');
-      const isVoiceVisible = voiceView && voiceView.style.display !== 'none';
-      if (!isVoiceVisible) {
-        unreadChatCount++;
-        updateUnreadBadge();
-      }
-      if (roomId === currentChatRoomId) renderRoomChat();
-    } else if (payload.action === 'delete' && payload.msgId) {
-      const roomId = payload.roomId || currentChatRoomId;
-      const arr = getRoomMsgs(roomId);
-      const idx = arr.findIndex(m => m.id === payload.msgId && m.senderId === payload.senderId);
-      if (idx !== -1) {
-        arr.splice(idx, 1);
-        if (roomId === currentChatRoomId) renderRoomChat();
-      }
-    }
-  }
-
-  function initRoomChatUI() {
-    const voiceView = document.getElementById('voiceView');
-    const screenStage = document.getElementById('screenStage');
-    const userList = document.getElementById('userList');
-    if (!voiceView || !screenStage || !userList || document.getElementById('roomChatPanel')) return;
-
-    voiceView.classList.add('has-room-chat');
-
-    const leftCol = document.createElement('div');
-    leftCol.className = 'voice-left-col';
-    leftCol.appendChild(screenStage);
-    leftCol.appendChild(userList);
-
-    const chatPanel = document.createElement('div');
-    chatPanel.className = 'room-chat-panel';
-    chatPanel.id = 'roomChatPanel';
-    chatPanel.innerHTML = `
-      <div class="rc-header">
-        <span class="rc-title-text">💬 Oda Sohbeti</span>
-        <button class="rc-toggle-btn" id="rcToggleBtn" title="Sohbeti Daralt/Genişlet">❯</button>
-      </div>
-      <div class="rc-body" id="rcBody"></div>
-      <div class="rc-form">
-        <input type="text" id="rcInput" placeholder="Mesaj yaz..." maxlength="400" autocomplete="off">
-        <button class="rc-send-btn" id="rcSendBtn">Gönder</button>
-      </div>
-    `;
-
-    voiceView.appendChild(leftCol);
-    voiceView.appendChild(chatPanel);
-
-    document.getElementById('rcSendBtn').onclick = sendChatMessage;
-    document.getElementById('rcInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        sendChatMessage();
-      }
-    });
-    document.getElementById('rcToggleBtn').onclick = () => {
-      chatPanel.classList.toggle('collapsed');
-      document.getElementById('rcToggleBtn').textContent = chatPanel.classList.contains('collapsed') ? '💬' : '❯';
-    };
-
-    renderRoomChat();
-  }
-  initRoomChatUI();
-
-  if (typeof window.switchMainTab === 'function') {
-    const origSwitchMainTab = window.switchMainTab;
-    window.switchMainTab = function (tab, ...rest) {
-      if (tab === 'voice') {
-        unreadChatCount = 0;
-        updateUnreadBadge();
-      }
-      return origSwitchMainTab.call(this, tab, ...rest);
-    };
-  }
-
-  // =========================================================================
-  // 2. ÖZELLİK: SESLİ SOHBET GİRİŞ / ÇIKIŞ BİLDİRİM SESLERİ
-  // =========================================================================
-  let knownVoicePeers = new Set();
-  let lastRoomSwitchTs = 0;
-
-  if (typeof window.switchRoom === 'function') {
-    const origSwitchRoom = window.switchRoom;
-    window.switchRoom = function (roomId, ...rest) {
-      currentChatRoomId = roomId || 'genel';
-      lastRoomSwitchTs = Date.now();
-      knownVoicePeers = new Set();
-      playJoinChime();
-      const res = origSwitchRoom.call(this, roomId, ...rest);
-      renderRoomChat();
-      return res;
-    };
-  }
-
-  if (typeof window.renderUserList === 'function') {
-    const origRenderUserList = window.renderUserList;
-    window.renderUserList = function (...args) {
-      const res = origRenderUserList.apply(this, args);
-      const listEl = document.getElementById('userList');
-      if (!listEl) return res;
-
-      const currentIds = new Set();
-      listEl.querySelectorAll('.user-item').forEach(item => {
-        if (item.id && item.id !== 'user-me') currentIds.add(item.id);
-      });
-
-      const now = Date.now();
-      let someoneJoined = false;
-      let someoneLeft = false;
-
-      currentIds.forEach(id => {
-        if (!knownVoicePeers.has(id)) someoneJoined = true;
-      });
-      knownVoicePeers.forEach(id => {
-        if (!currentIds.has(id)) someoneLeft = true;
-      });
-
-      if (someoneJoined && now - lastRoomSwitchTs > 2500) {
-        playJoinChime();
-      } else if (someoneLeft && now - lastRoomSwitchTs > 1200) {
-        playLeaveChime();
-      }
-
-      knownVoicePeers = currentIds;
-      return res;
-    };
-  }
-
-  // =========================================================================
-  // 3. OYUN MERKEZİ ENTEGRASYONU
-  // =========================================================================
+  // === OYUN MERKEZİ ENTEGRASYONU ===
   let extraCleanup = null;
   let emlakRemoteHandler = null;
 
@@ -692,7 +341,7 @@
         <div>
           <div class="game-icon">🏙️</div>
           <h4>7. Online Emlak Kralı (Tam Harita)</h4>
-          <p>40 kareli büyük harita, ayarlanabilir başlangıç parası ve faiz, animasyonlu zar/piyon ve canlı popup bildirimleri!</p>
+          <p>40 kareli büyük harita, manuel başlangıç parası ve faiz, animasyonlu zar/piyon ve canlı popup bildirimleri!</p>
         </div>
         <span class="game-badge badge-p2p">🎲 Online Masa Oyunu</span>
       `;
@@ -715,10 +364,6 @@
 
   const origRemoteEvent = window.onRemoteGameEvent;
   window.onRemoteGameEvent = function (payload, senderName) {
-    if (payload && payload.game === 'chat') {
-      handleRemoteChat(payload, senderName);
-      return;
-    }
     if (payload && payload.game === 'emlak') {
       if (emlakRemoteHandler) emlakRemoteHandler(payload, senderName);
       return;
@@ -1026,7 +671,7 @@
   }
 
   // =========================================================================
-  // 7. OYUN: ONLINE EMLAK KRALI (40 KARELİ BÜYÜK HARİTA + LOBİ AYARLARI + POPUP SİSTEMİ)
+  // 7. OYUN: ONLINE EMLAK KRALI (40 KARE + MANUEL BAŞLANGIÇ PARASI + POPUP)
   // =========================================================================
   function startEmlakGame() {
     const root = getContainer();
@@ -1047,7 +692,6 @@
       util:      { color: '#0f766e', name: 'Kurum' }
     };
 
-    // 40 Kareli Klasik Tam Boyut Harita (11×11 dış çerçeve — Köşeler: 0, 10, 20, 30)
     const BOARD_DEF = [
       { idx: 0,  type: 'start',   name: 'BAŞLANGIÇ',    icon: '🏁', desc: 'Geçince +200₺ maaş alırsın. Kredin varsa 3. geçişte ödemen gerekir!' },
       { idx: 1,  type: 'prop',    name: 'Ulus',         group: 'brown',     price: 60,  rent: 10, houseCost: 50 },
@@ -1121,14 +765,11 @@
         <button class="btn-back" onclick="window.GameCenter.openHub()">← Oyunlara Dön</button>
         <div style="font-weight:700; color:#fde047;">🏙️ Emlak Kralı (40 Kare)</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <select id="emStartMoneySelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="Oyuncuların Başlangıç Parası">
-            <option value="1000">💵 Başlangıç: 1.000₺</option>
-            <option value="1500" selected>💵 Başlangıç: 1.500₺</option>
-            <option value="2000">💵 Başlangıç: 2.000₺</option>
-            <option value="2500">💵 Başlangıç: 2.500₺</option>
-            <option value="3000">💵 Başlangıç: 3.000₺</option>
-            <option value="5000">💵 Başlangıç: 5.000₺</option>
-          </select>
+          <div class="em-money-input-wrap" title="Başlangıç Parasını Manuel Gir">
+            <span>💵</span>
+            <input type="number" id="emStartMoneyInput" value="1500" min="0" max="1000000" step="50" placeholder="Para">
+            <span>₺</span>
+          </div>
           <select id="emInterestSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="Tur Başı Kredi Faiz Oranı">
             <option value="5">🏦 Faiz: %5</option>
             <option value="10" selected>🏦 Faiz: %10</option>
@@ -1178,7 +819,6 @@
     let popupTimers = [];
     let running = true;
 
-    // Görsel animasyon durumu
     let isAnimating = false;
     let isDiceRolling = false;
     let visualDice = [1, 1];
@@ -1201,7 +841,7 @@
       canRollAgain: false,
       parkPot: 150,
       winnerName: null,
-      log: ['🏙️ Başlangıç parasını ve faiz oranını seçip oyunu başlat!'],
+      log: ['🏙️ Başlangıç parasını manuel yaz, faiz oranını seç ve oyunu başlat!'],
       sfxSeq: 0,
       sfxType: null,
       animSeq: 0,
@@ -1260,7 +900,6 @@
       else if (type === 'win') playWin();
     }
 
-    // Herkese ortak giden popup bildirimi ekle (aynı turda birden fazla olayı sırayla gösterir)
     function pushPopup(title, text, theme = 'info', badge = '', badgeType = '') {
       state.popupSeq++;
       state.popups.push({
@@ -1278,7 +917,6 @@
       const stack = document.getElementById('emPopupStack');
       if (!stack || !p) return;
 
-      // Aynı anda ekranda en fazla 3 popup kalsın
       while (stack.children.length >= 3) {
         stack.removeChild(stack.firstChild);
       }
@@ -1345,7 +983,6 @@
 
         renderAll();
 
-        // 1. Aşama: Zar sallanma animasyonu (500ms)
         const rollIv = setInterval(() => {
           if (!running) { clearInterval(rollIv); return; }
           visualDice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -1364,7 +1001,6 @@
           visualDice = [anim.dice[0], anim.dice[1]];
           renderAll();
 
-          // 2. Aşama: Adım adım piyon yürüyüşü
           if (anim.type === 'walk' && anim.steps > 0) {
             let step = 0;
             const stepDelay = anim.steps > 8 ? 115 : 135;
@@ -1446,7 +1082,7 @@
       if (!st.owner) return 0;
       if (def.type === 'station') {
         const railCount = BOARD_DEF.filter(t => t.type === 'station' && state.tiles[t.idx].owner === st.owner).length;
-        return 25 * Math.pow(2, Math.max(0, railCount - 1)); // 25, 50, 100, 200₺
+        return 25 * Math.pow(2, Math.max(0, railCount - 1));
       }
       if (def.type === 'util') {
         const utilCount = BOARD_DEF.filter(t => t.type === 'util' && state.tiles[t.idx].owner === st.owner).length;
@@ -1464,7 +1100,8 @@
     }
 
     function getMaxLoanCap() {
-      return Math.max(2500, (state.startMoney || 1500) * 2);
+      const base = typeof state.startMoney === 'number' ? state.startMoney : 1500;
+      return Math.max(2500, base * 2);
     }
 
     function broadcastState() {
@@ -1480,8 +1117,11 @@
       isHost = true;
       currentMatchId = 'em_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
 
-      const moneySel = document.getElementById('emStartMoneySelect');
-      const startMoney = moneySel ? Number(moneySel.value) || 1500 : 1500;
+      const moneyInput = document.getElementById('emStartMoneyInput');
+      const parsedMoney = moneyInput ? parseInt(moneyInput.value, 10) : 1500;
+      const startMoney = (!isNaN(parsedMoney) && parsedMoney >= 0) ? Math.min(1000000, parsedMoney) : 1500;
+      if (moneyInput) moneyInput.value = String(startMoney);
+
       const rateSel = document.getElementById('emInterestSelect');
       const rate = rateSel ? Number(rateSel.value) || 10 : 10;
 
@@ -1796,7 +1436,6 @@
       if (cmd === 'roll' && (state.phase === 'roll' || (state.phase === 'end' && state.canRollAgain))) {
         const isStartOfTurnRoll = (state.phase === 'roll');
 
-        // Kullanıcı roundu başına (aynı kişi tekrar zar atınca) faiz işler
         if (isStartOfTurnRoll && p.loan > 0) {
           const interest = Math.max(1, Math.round(p.loan * (state.interestRate / 100)));
           p.loan += interest;
@@ -2018,6 +1657,9 @@
         const cur = currentPlayer();
         if (!cur || cur.id !== p.id) return;
 
+        const baseMoney = typeof state.startMoney === 'number' ? state.startMoney : 1500;
+        const reserve = Math.min(180, Math.floor(baseMoney * 0.25));
+
         if (state.phase === 'debt') {
           const need = getMinLoanNeeded(cur);
           if (canTakeLoanAmount(cur, need)) {
@@ -2028,25 +1670,25 @@
             else executeHostCmd(cur.id, 'declare_bankrupt');
           }
         } else if (state.phase === 'roll') {
-          if (cur.loan > 0 && cur.money >= cur.loan + 200) {
+          if (cur.loan > 0 && cur.money >= cur.loan + 150) {
             executeHostCmd(cur.id, 'repay_loan', 'all');
-          } else if (cur.jailTurns > 0 && cur.money >= 250) {
+          } else if (cur.jailTurns > 0 && cur.money >= 150) {
             executeHostCmd(cur.id, 'pay_bail');
           } else {
             executeHostCmd(cur.id, 'roll');
           }
         } else if (state.phase === 'buy') {
           const def = BOARD_DEF[cur.pos];
-          if (cur.money - def.price >= 180 && cur.loan === 0) executeHostCmd(cur.id, 'buy');
+          if (cur.money - def.price >= reserve && cur.loan === 0) executeHostCmd(cur.id, 'buy');
           else executeHostCmd(cur.id, 'pass');
         } else if (state.phase === 'end') {
-          if (cur.loan > 0 && cur.money >= cur.loan + 150) {
+          if (cur.loan > 0 && cur.money >= cur.loan + 120) {
             executeHostCmd(cur.id, 'repay_loan', 'all');
             return;
           }
           const upgradable = state.tiles.find(t => {
             const d = BOARD_DEF[t.idx];
-            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && cur.money >= d.houseCost + 250 && cur.loan === 0;
+            return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && cur.money >= d.houseCost + reserve + 60 && cur.loan === 0;
           });
           if (upgradable) {
             executeHostCmd(cur.id, 'build', upgradable.idx);
@@ -2198,7 +1840,6 @@
         `).join('');
       }
 
-      // 40 Kareli Tahta Çizimi
       boardEl.innerHTML = '';
       const curP = state.status === 'playing' ? currentPlayer() : null;
       const isMyTurn = curP && curP.id === EXTRA_CLIENT_ID;
@@ -2242,13 +1883,12 @@
         boardEl.appendChild(tile);
       });
 
-      // 11x11 Orta Kontrol Paneli
       const center = document.createElement('div');
       center.className = 'em-center';
 
       let actionHtml = '';
       if (state.status === 'lobby') {
-        actionHtml = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center;">Yukarıdan <b>Başlangıç Parasını</b> ve <b>Faiz Oranını</b> seçip <b>Online Başlat</b> veya <b>Botlarla Başlat</b> butonuna bas!</div>`;
+        actionHtml = `<div style="font-size:12.5px; color:#cbd5e1; text-align:center;">Yukarıya <b>Başlangıç Parasını</b> manuel yazıp <b>Online Başlat</b> veya <b>Botlarla Başlat</b> butonuna bas!</div>`;
       } else if (state.status === 'finished') {
         actionHtml = `<div style="font-size:18px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>`;
       } else if (isAnimating) {
