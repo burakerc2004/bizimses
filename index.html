@@ -7,7 +7,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
-
   <title>BizimTayfa Ses v3 - Yılbaşı Özel</title>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
@@ -127,9 +126,16 @@
     .video-card:fullscreen video { max-height: 100vh; max-width: 100vw; width: 100%; height: 100%; }
     .video-overlay {
       position: absolute; bottom: 8px; left: 8px; right: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
     }
-    .video-tag { background: rgba(15,23,42,0.88); padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+    .video-tag {
+      background: rgba(15,23,42,0.88); padding: 4px 8px; border-radius: 6px; font-size: 11.5px;
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(148,163,184,0.2);
+    }
+    .quality-pill {
+      background: rgba(59,130,246,0.25); color: #93c5fd; font-size: 10px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px;
+    }
     .btn-fs { background: rgba(37,99,235,0.92); padding: 5px 11px; font-size: 11px; border-radius: 6px; }
     .btn-fs:hover { background: #1d4ed8; }
 
@@ -227,16 +233,26 @@
     .mini-stone.latest { background: #f59e0b; color: #0f172a; }
     .tombala-log { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 10px; max-height: 85px; overflow-y: auto; font-size: 12px; color: #cbd5e1; display: flex; flex-direction: column; gap: 3px; }
 
-    /* EKRAN SEÇME PENCERESİ */
+    /* EKRAN SEÇME & ÇÖZÜNÜRLÜK PENCERESİ */
     #screenModal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      align-items: center; justify-content: center; z-index: 100;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal-box {
-      background: #1e293b; width: 640px; max-height: 80vh; border-radius: 14px;
-      border: 1px solid #475569; padding: 18px; display: flex; flex-direction: column;
+      background: #1e293b; width: 680px; max-width: 96vw; max-height: 85vh; border-radius: 14px;
+      border: 1px solid #475569; padding: 18px; display: flex; flex-direction: column; gap: 12px;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .stream-opts-bar {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 14px;
+    }
+    .stream-opt-group {
+      display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cbd5e1; font-weight: 600;
+    }
+    .stream-opt-group select {
+      width: auto; margin: 0; padding: 6px 10px; font-size: 12.5px; background: #1e293b;
+    }
     .source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; overflow-y: auto; padding: 4px; }
     .source-card {
       background: #0f172a; border: 2px solid #334155; border-radius: 8px;
@@ -332,13 +348,36 @@
     </div>
   </div>
 
-  <!-- EKRAN SEÇME PENCERESİ -->
+  <!-- EKRAN SEÇME & ÇÖZÜNÜRLÜK PENCERESİ -->
   <div id="screenModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 style="font-size:15px;">Paylaşılacak Ekranı veya Pencereyi Seç</h3>
+        <h3 style="font-size:15px;">🖥️ Yayın Çözünürlüğü ve Ekran Seçimi</h3>
         <button style="background:#475569; padding:6px 12px;" onclick="closeScreenModal()">Kapat</button>
       </div>
+
+      <div class="stream-opts-bar">
+        <div class="stream-opt-group">
+          <span>📐 Çözünürlük:</span>
+          <select id="streamResSelect">
+            <option value="144p">144p (Çok Hafif)</option>
+            <option value="240p">240p (Düşük)</option>
+            <option value="480p">480p (Orta)</option>
+            <option value="720p" selected>720p HD</option>
+            <option value="1080p">1080p Full HD</option>
+          </select>
+        </div>
+
+        <div class="stream-opt-group">
+          <span>🎞️ FPS:</span>
+          <select id="streamFpsSelect">
+            <option value="15">15 FPS</option>
+            <option value="30" selected>30 FPS</option>
+            <option value="60">60 FPS</option>
+          </select>
+        </div>
+      </div>
+
       <div class="source-grid" id="sourceGrid"></div>
     </div>
   </div>
@@ -396,7 +435,44 @@
       document.getElementById('snowToggleBtn').textContent = snowEnabled ? '❄️ Kar: Açık' : '❄️ Kar: Kapalı';
     }
 
-    // === KALICI SUNUCU AĞI & ANINDA ODA GEÇİŞİ (v3.3) ===
+    // === YAYIN ÇÖZÜNÜRLÜK PROFİLLERİ (SADECE GÖRÜNTÜ, SESSİZ) ===
+    const STREAM_PRESETS = {
+      '144p':  { w: 256,  h: 144,  label: '144p',  baseBitrate: 180000  },
+      '240p':  { w: 426,  h: 240,  label: '240p',  baseBitrate: 380000  },
+      '480p':  { w: 854,  h: 480,  label: '480p',  baseBitrate: 1100000 },
+      '720p':  { w: 1280, h: 720,  label: '720p',  baseBitrate: 2500000 },
+      '1080p': { w: 1920, h: 1080, label: '1080p', baseBitrate: 4800000 }
+    };
+
+    function loadSavedStreamSettings() {
+      const resEl = document.getElementById('streamResSelect');
+      const fpsEl = document.getElementById('streamFpsSelect');
+      const savedRes = localStorage.getItem('bizimses_stream_res');
+      const savedFps = localStorage.getItem('bizimses_stream_fps');
+      if (resEl && savedRes && STREAM_PRESETS[savedRes]) resEl.value = savedRes;
+      if (fpsEl && savedFps) fpsEl.value = savedFps;
+    }
+
+    function getSelectedStreamOpts() {
+      const resKey = document.getElementById('streamResSelect')?.value || '720p';
+      const fps = Number(document.getElementById('streamFpsSelect')?.value || 30);
+
+      localStorage.setItem('bizimses_stream_res', resKey);
+      localStorage.setItem('bizimses_stream_fps', String(fps));
+
+      const preset = STREAM_PRESETS[resKey] || STREAM_PRESETS['720p'];
+      const fpsMult = fps >= 60 ? 1.45 : (fps <= 15 ? 0.65 : 1);
+      return {
+        resKey,
+        width: preset.w,
+        height: preset.h,
+        fps,
+        bitrate: Math.round(preset.baseBitrate * fpsMult),
+        qualityLabel: `${preset.label} • ${fps}fps`
+      };
+    }
+
+    // === KALICI SUNUCU AĞI & ANINDA ODA GEÇİŞİ (v3.4) ===
     const MAX_SEATS = 10;
     const PEER_CONFIG = {
       config: {
@@ -429,11 +505,12 @@
     let peer = null;
     let localStream = null;
     let screenStream = null;
-    let peers = {};          // Sunucudaki TÜM bağlı kişiler: pid -> { conn, call, username, muted, sharing, room, audioEl }
+    let currentStreamOpts = null;
+    let peers = {};          // pid -> { conn, call, username, muted, sharing, streamQuality, room, audioEl }
     let pendingData = {};    // pid -> { conn, ts }
     let pendingAudio = {};   // pid -> ts
     let screenCalls = {};    // pid -> giden ekran MediaConnection
-    let activeScreens = {};  // 'me' veya pid -> { stream, username, call }
+    let activeScreens = {};  // 'me' veya pid -> { stream, username, quality, call }
     let analyserStops = {};  // id -> stop()
     let monitorAudioCtx = null;
 
@@ -474,6 +551,7 @@
         username: myName,
         muted: isMuted,
         sharing: !!screenStream,
+        streamQuality: currentStreamOpts ? currentStreamOpts.qualityLabel : '',
         room: currentRoomId,
         roomLabel: getRoomLabel(currentRoomId)
       };
@@ -481,7 +559,6 @@
 
     window.getMyUsername = () => myName || "Oyuncu";
 
-    // Oyun ve sohbet olaylarını SADECE aynı odadaki kişilere gönder
     window.broadcastGameEvent = (payload) => {
       Object.values(peers).forEach(p => {
         if (p.conn && p.conn.open && p.room === currentRoomId) {
@@ -539,6 +616,7 @@
       }
     }
     loadMics();
+    loadSavedStreamSettings();
 
     document.getElementById('roomPass').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') enterServer();
@@ -640,7 +718,7 @@
       if (activeMainTab !== 'voice') switchMainTab('voice');
     }
 
-    // === SUNUCUYA TEK SEFERLİK BAĞLANTI (ODALAR DEĞİŞSE DE ASLA KOPMAZ) ===
+    // === SUNUCUYA TEK SEFERLİK BAĞLANTI ===
     function connectToServer() {
       cleanupServerConnection();
       serverToken++;
@@ -740,7 +818,7 @@
           try { currentPeer.destroy(); } catch (e) {}
           tryTakeSeat(seatNum + 1, token, retryCycle);
         } else if (err.type === 'peer-unavailable') {
-          // Boş koltuk taraması — normal durum
+          // Boş koltuk taraması
         } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') {
           document.getElementById('statusText').textContent = "🟡 Sunucu bekleniyor...";
           if (reconnectTimer) clearTimeout(reconnectTimer);
@@ -788,7 +866,6 @@
       });
     }
 
-    // === ANINDA ODA DEĞİŞTİRME (PEER BAĞLANTISINI KOPARMAZ!) ===
     function switchRoom(roomId) {
       const targetRoom = roomId || 'genel';
       const changed = (targetRoom !== currentRoomId);
@@ -803,7 +880,6 @@
       const roomObj = rooms.find(r => r.id === currentRoomId) || { icon: '🔒', label: currentRoomId };
       document.getElementById('currentRoomTitle').textContent = `${roomObj.icon} ${roomObj.label}`;
 
-      // Oda değişince diğer odalardaki kişilerin ses/ekranını kapat, yeni odadakilerle anında aç
       pendingAudio = {};
       broadcastSync();
       syncRoomMedia(true);
@@ -825,7 +901,6 @@
       maintainServerMesh(serverToken, true);
     }
 
-    // Sunucu ağını canlı tut: sadece büyük koltuk küçük koltuğa bağlanır (çakışma sıfır!)
     function maintainServerMesh(token, force) {
       if (token !== serverToken || !peer || peer.destroyed) return;
       if (peer.disconnected) {
@@ -876,7 +951,6 @@
           closePeerAudio(pid);
           closePeerScreen(pid);
         } else {
-          // Aynı odadayız: ses çağrısını deterministik olarak büyük koltuk başlatır
           if (!p.audioEl && localStream) {
             if (mySeat > remoteSeat) {
               if (force || !pendingAudio[pid] || now - pendingAudio[pid] > 4500) {
@@ -973,6 +1047,7 @@
           username: fallbackName || "Arkadaş",
           muted: false,
           sharing: false,
+          streamQuality: '',
           room: 'genel',
           audioEl: null
         };
@@ -1005,6 +1080,7 @@
           if (conn.metadata.username) entry.username = conn.metadata.username;
           if (typeof conn.metadata.muted === 'boolean') entry.muted = conn.metadata.muted;
           if (typeof conn.metadata.sharing === 'boolean') entry.sharing = conn.metadata.sharing;
+          if (conn.metadata.streamQuality) entry.streamQuality = conn.metadata.streamQuality;
           if (conn.metadata.room) {
             entry.room = conn.metadata.room;
             ensureRoomExists(conn.metadata.room, conn.metadata.roomLabel);
@@ -1027,14 +1103,23 @@
           if (data.username) entry.username = data.username;
           if (typeof data.muted === 'boolean') entry.muted = data.muted;
           if (typeof data.sharing === 'boolean') entry.sharing = data.sharing;
+          if (typeof data.streamQuality === 'string') entry.streamQuality = data.streamQuality;
           if (data.room) {
             entry.room = data.room;
             ensureRoomExists(data.room, data.roomLabel);
           }
 
-          if (activeScreens[pid] && data.username) {
-            activeScreens[pid].username = data.username;
-            renderScreenStage();
+          if (activeScreens[pid]) {
+            let changedMeta = false;
+            if (data.username && activeScreens[pid].username !== data.username) {
+              activeScreens[pid].username = data.username;
+              changedMeta = true;
+            }
+            if (data.streamQuality && activeScreens[pid].quality !== data.streamQuality) {
+              activeScreens[pid].quality = data.streamQuality;
+              changedMeta = true;
+            }
+            if (changedMeta) renderScreenStage();
           }
 
           if (entry.room !== currentRoomId) {
@@ -1130,7 +1215,7 @@
       });
     }
 
-    // === EKRAN PAYLAŞIMI ALMA ===
+    // === EKRAN PAYLAŞIMI ALMA (SADECE GÖRÜNTÜ) ===
     function requestScreenFromPeer(pid) {
       const p = peers[pid];
       if (p && p.conn && p.conn.open && p.room === currentRoomId) {
@@ -1159,6 +1244,7 @@
       activeScreens[pid] = {
         stream: remoteScreen,
         username: entry.username || call.metadata?.username || "Arkadaş",
+        quality: call.metadata?.quality || entry.streamQuality || "",
         call
       };
 
@@ -1197,10 +1283,28 @@
         return;
       }
 
+      loadSavedStreamSettings();
+      const grid = document.getElementById('sourceGrid');
+      grid.innerHTML = '';
+
       if (!ipcRenderer) {
-        alert("Ekran paylaşımı sadece BizimSes masaüstü uygulamasında çalışır.");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          alert("Bu tarayıcı ekran paylaşımını desteklemiyor.");
+          return;
+        }
+        grid.style.gridTemplateColumns = '1fr';
+        grid.innerHTML = `
+          <div style="text-align:center; padding:18px;">
+            <button style="background:#2563eb; padding:12px 24px; font-size:14px;" onclick="startBrowserScreenShare()">
+              🖥️ Ekran / Pencere Seç ve Başlat
+            </button>
+          </div>
+        `;
+        document.getElementById('screenModal').style.display = 'flex';
         return;
       }
+
+      grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
 
       try {
         const sources = await ipcRenderer.invoke('get-sources');
@@ -1208,9 +1312,6 @@
           alert("Paylaşılacak ekran veya pencere bulunamadı.");
           return;
         }
-
-        const grid = document.getElementById('sourceGrid');
-        grid.innerHTML = '';
 
         sources.forEach(src => {
           const card = document.createElement('div');
@@ -1233,22 +1334,32 @@
       document.getElementById('screenModal').style.display = 'none';
     }
 
-    async function captureDesktopSource(sourceId) {
-      try {
-        return await navigator.mediaDevices.getUserMedia({
+    async function captureDesktopSource(sourceId, opts) {
+      const attempts = [
+        {
           audio: false,
           video: {
             mandatory: {
               chromeMediaSource: 'desktop',
               chromeMediaSourceId: sourceId,
-              maxWidth: 1280,
-              maxHeight: 720,
-              maxFrameRate: 30
+              maxWidth: opts.width,
+              maxHeight: opts.height,
+              maxFrameRate: opts.fps
             }
           }
-        });
-      } catch (firstErr) {
-        return await navigator.mediaDevices.getUserMedia({
+        },
+        {
+          audio: false,
+          video: {
+            mandatory: {
+              chromeMediaSource: 'desktop',
+              chromeMediaSourceId: sourceId,
+              maxWidth: opts.width,
+              maxHeight: opts.height
+            }
+          }
+        },
+        {
           audio: false,
           video: {
             mandatory: {
@@ -1256,38 +1367,111 @@
               chromeMediaSourceId: sourceId
             }
           }
-        });
+        }
+      ];
+
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (err) {
+          lastErr = err;
+        }
       }
+      throw lastErr || new Error('Ekran yakalanamadı');
+    }
+
+    function finalizeLocalScreenStream(stream, opts) {
+      screenStream = stream;
+      currentStreamOpts = opts;
+
+      const vTrack = screenStream.getVideoTracks()[0];
+      if (vTrack) {
+        if ('contentHint' in vTrack) {
+          vTrack.contentHint = opts.fps >= 60 ? 'motion' : 'detail';
+        }
+        vTrack.onended = () => stopScreenShare(false);
+      }
+
+      activeScreens['me'] = {
+        stream: screenStream,
+        username: `${myName} (Senin Ekranın)`,
+        quality: opts.qualityLabel,
+        call: null
+      };
+
+      const btn = document.getElementById('screenBtn');
+      btn.textContent = "⏹️ Yayını Durdur";
+      btn.classList.add('sharing');
+
+      broadcastSync();
+      Object.keys(peers).forEach(pid => {
+        if (peers[pid].conn && peers[pid].conn.open && peers[pid].room === currentRoomId) {
+          sendScreenToPeer(pid);
+        }
+      });
+
+      if (activeMainTab !== 'voice') switchMainTab('voice');
+      renderScreenStage();
+      renderUserList();
     }
 
     async function startScreenShare(sourceId) {
+      const opts = getSelectedStreamOpts();
       closeScreenModal();
       try {
-        screenStream = await captureDesktopSource(sourceId);
-        const track = screenStream.getVideoTracks()[0];
-        if (track) {
-          track.onended = () => stopScreenShare(false);
-        }
-
-        activeScreens['me'] = { stream: screenStream, username: `${myName} (Senin Ekranın)`, call: null };
-
-        const btn = document.getElementById('screenBtn');
-        btn.textContent = "⏹️ Yayını Durdur";
-        btn.classList.add('sharing');
-
-        broadcastSync();
-        Object.keys(peers).forEach(pid => {
-          if (peers[pid].conn && peers[pid].conn.open && peers[pid].room === currentRoomId) {
-            sendScreenToPeer(pid);
-          }
-        });
-
-        if (activeMainTab !== 'voice') switchMainTab('voice');
-        renderScreenStage();
-        renderUserList();
+        const stream = await captureDesktopSource(sourceId, opts);
+        finalizeLocalScreenStream(stream, opts);
       } catch (e) {
         alert("Ekran paylaşımı başlatılamadı (" + (e?.name || 'Hata') + "). Tam Ekran (Screen 1) seçmeyi dene.");
       }
+    }
+
+    async function startBrowserScreenShare() {
+      const opts = getSelectedStreamOpts();
+      closeScreenModal();
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            width: { ideal: opts.width, max: opts.width },
+            height: { ideal: opts.height, max: opts.height },
+            frameRate: { ideal: opts.fps, max: opts.fps }
+          },
+          audio: false
+        });
+        finalizeLocalScreenStream(stream, opts);
+      } catch (e) {
+        if (e && e.name !== 'NotAllowedError') {
+          alert("Ekran paylaşımı başlatılamadı: " + (e.message || e.name));
+        }
+      }
+    }
+
+    function applyStreamBitrate(call, opts) {
+      const pc = call && call.peerConnection;
+      if (!pc || !opts || !opts.bitrate) return;
+
+      const apply = () => {
+        try {
+          const senders = pc.getSenders ? pc.getSenders() : [];
+          senders.forEach(sender => {
+            if (sender.track && sender.track.kind === 'video') {
+              const params = sender.getParameters ? sender.getParameters() : {};
+              if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
+              params.encodings[0].maxBitrate = opts.bitrate;
+              if (opts.fps) params.encodings[0].maxFramerate = opts.fps;
+              sender.setParameters(params).catch(() => {});
+            }
+          });
+        } catch (e) {}
+      };
+
+      setTimeout(apply, 600);
+      pc.addEventListener('iceconnectionstatechange', () => {
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+          apply();
+        }
+      });
     }
 
     function sendScreenToPeer(pid) {
@@ -1303,10 +1487,16 @@
 
       try {
         const call = peer.call(pid, screenStream, {
-          metadata: { type: 'screen', username: myName, room: currentRoomId }
+          metadata: {
+            type: 'screen',
+            username: myName,
+            room: currentRoomId,
+            quality: currentStreamOpts ? currentStreamOpts.qualityLabel : ''
+          }
         });
         if (call) {
           screenCalls[pid] = call;
+          applyStreamBitrate(call, currentStreamOpts);
           call.on('close', () => {
             if (!call._replaced && screenCalls[pid] === call) {
               delete screenCalls[pid];
@@ -1321,6 +1511,7 @@
         screenStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
         screenStream = null;
       }
+      currentStreamOpts = null;
 
       Object.values(screenCalls).forEach(c => {
         c._replaced = true;
@@ -1379,7 +1570,8 @@
 
         const tag = document.createElement('span');
         tag.className = 'video-tag';
-        tag.textContent = `🔴 ${item.username}`;
+        tag.innerHTML = `<span>🔴 ${escapeHtml(item.username)}</span>` +
+          (item.quality ? `<span class="quality-pill">${escapeHtml(item.quality)}</span>` : '');
 
         const fsBtn = document.createElement('button');
         fsBtn.className = 'btn-fs';
@@ -1553,6 +1745,5 @@
   <script src="games_extra.js"></script>
   <!-- MOBİL ARAYÜZ, PWA VE DOKUNMATİK OYUN KONTROLLERİ -->
   <script src="mobile.js"></script>
-
 </body>
 </html>
