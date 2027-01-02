@@ -1,8 +1,8 @@
 (function () {
-  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + 40 KARELİ 3D EMLAK KRALI + PARA GRAFİĞİ) ===
-  if (!document.getElementById('bizimses-extra-v11-css')) {
+  // === EKSTRA OYUN STİLLERİ (MAYIN TARLASI + İZOMETRİK 3D EMLAK KRALI + PARA GRAFİĞİ) ===
+  if (!document.getElementById('bizimses-extra-v12-css')) {
     const st = document.createElement('style');
-    st.id = 'bizimses-extra-v11-css';
+    st.id = 'bizimses-extra-v12-css';
     st.textContent = `
       /* MAYIN TARLASI */
       .ms-toolbar {
@@ -95,7 +95,7 @@
         background: #334155; color: #cbd5e1; border-color: #475569;
       }
 
-      /* ONLINE EMLAK KRALI (11x11 — BÜYÜTÜLMÜŞ 40 KARELİ 3D HARİTA) */
+      /* ANA MASA DÜZENİ */
       .emlak-wrap {
         display: flex; gap: 16px; align-items: flex-start; justify-content: center;
         flex-wrap: wrap; width: 100%;
@@ -108,18 +108,129 @@
       .emlak-board-stage {
         position: relative;
         width: fit-content;
+        max-width: 100%;
       }
-      #em3dBoardLayer {
+
+      /* GERÇEK İZOMETRİK 3D TAHTA ALANI */
+      #em3dPanel {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        width: 820px;
+        max-width: calc(100vw - 340px);
+        min-width: 320px;
+      }
+      .em3d-viewport {
+        position: relative;
+        width: 100%;
+        height: 540px;
+        border-radius: 14px;
+        border: 2px solid #334155;
+        background: radial-gradient(circle at 50% 42%, #172554 0%, #0b1120 65%, #020617 100%);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+      #em3dCanvasHost {
+        width: 100%;
+        height: 100%;
+      }
+      .em3d-hud-top {
         position: absolute;
-        top: 0;
-        left: 0;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        flex-wrap: wrap;
         pointer-events: none;
-        z-index: 15;
-        overflow: visible;
+        z-index: 6;
       }
-      .emlak-board-stage.emlak-3d-on .em-token {
-        opacity: 0 !important;
+      .em3d-hud-pill {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 10px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        pointer-events: auto;
+        backdrop-filter: blur(4px);
       }
+      .em3d-cam-btns {
+        display: flex;
+        gap: 6px;
+        pointer-events: auto;
+      }
+      .em3d-cam-btn {
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid #475569;
+        color: #e2e8f0;
+        padding: 5px 9px;
+        font-size: 11px;
+        border-radius: 8px;
+      }
+      .em3d-cam-btn:hover { background: #334155; color: #fff; }
+      .em3d-hint-bottom {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(2, 6, 23, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        color: #94a3b8;
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 14px;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 6;
+      }
+      .em3d-control-dock {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .em3d-dock-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .em3d-dice-badge {
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #fde047;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .em3d-log {
+        background: rgba(2, 6, 23, 0.8);
+        border: 1px solid #1e293b;
+        border-radius: 9px;
+        padding: 8px 10px;
+        height: 112px;
+        overflow-y: auto;
+        font-size: 11.5px;
+        color: #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      /* 2D YEDEK TAHTA (11x11 — 40 KARELİ HARİTA) */
       .emlak-board {
         display: grid;
         grid-template-columns: repeat(11, 74px);
@@ -177,7 +288,7 @@
         border-radius: 50%; border: 1px solid #fff;
       }
 
-      /* 11x11 BÜYÜK ORTA KONTROL ALANI */
+      /* 2D ORTA KONTROL ALANI */
       .em-center {
         grid-row: 2 / 11; grid-column: 2 / 11;
         background: radial-gradient(circle at top, #172554, #0f172a 75%);
@@ -188,23 +299,10 @@
         display: flex; justify-content: space-between; align-items: center; gap: 8px;
         border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 9px; flex-wrap: wrap;
       }
-      .em-dice-wrap {
-        display: flex; flex-direction: column; align-items: center; gap: 6px;
-      }
+      .em-dice-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
       .em-dice-row {
         display: flex; align-items: center; justify-content: center; gap: 18px;
         min-height: 76px; width: 100%;
-      }
-      .em-dice-row.tray-3d {
-        width: 270px;
-        height: 92px;
-        border-radius: 16px;
-        background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.2), rgba(2, 6, 23, 0.74));
-        border: 1px solid rgba(52, 211, 153, 0.38);
-        box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.58);
-      }
-      .em-dice-readout {
-        font-size: 12px; color: #cbd5e1; font-weight: 700; min-height: 17px;
       }
       .em-die {
         width: 60px; height: 60px; border-radius: 13px; background: #f8fafc; color: #0f172a;
@@ -258,14 +356,14 @@
         padding: 10px; font-size: 11.5px; color: #cbd5e1; line-height: 1.5;
       }
 
-      /* HERKESE GÖRÜNEN CANLI POPUP BİLDİRİM YIĞINI */
+      /* CANLI POPUP BİLDİRİM YIĞINI */
       #emPopupStack {
         position: absolute;
-        top: 76px;
+        top: 56px;
         left: 50%;
         transform: translateX(-50%);
-        width: 460px;
-        max-width: 82%;
+        width: 440px;
+        max-width: 86%;
         z-index: 30;
         pointer-events: none;
         display: flex;
@@ -281,7 +379,7 @@
         width: 100%;
         pointer-events: auto;
         cursor: pointer;
-        padding: 12px 15px;
+        padding: 11px 14px;
         border-radius: 12px;
         box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
         border: 2px solid #60a5fa;
@@ -296,17 +394,16 @@
       .em-popup-card.theme-chest  { border-color: #06b6d4; background: linear-gradient(135deg, rgba(22,78,99,0.97), rgba(15,23,42,0.97)); }
       .em-popup-card.theme-gold   { border-color: #eab308; background: linear-gradient(135deg, rgba(113,63,18,0.97), rgba(15,23,42,0.97)); }
       .em-popup-top {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        margin-bottom: 3px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px;
       }
-      .em-popup-title { font-size: 14px; font-weight: 800; color: #fef08a; }
+      .em-popup-title { font-size: 13.5px; font-weight: 800; color: #fef08a; }
       .em-popup-badge {
-        font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 10px;
+        font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
         background: rgba(255,255,255,0.14); color: #fff; white-space: nowrap;
       }
       .em-popup-badge.pos { background: #059669; color: #ecfdf5; }
       .em-popup-badge.neg { background: #dc2626; color: #fef2f2; }
-      .em-popup-text { font-size: 12.5px; color: #f8fafc; line-height: 1.4; }
+      .em-popup-text { font-size: 12px; color: #f8fafc; line-height: 1.4; }
 
       /* OYUN SONU PARA GRAFİĞİ MODALI */
       #emChartModal {
@@ -501,9 +598,9 @@
         <div>
           <div class="game-icon">🏙️</div>
           <h4>7. Online Emlak Kralı (3D)</h4>
-          <p>40 kareli 3D tahta! Borç/faiz, Şans-Hazine %0–%200 çarpanı, pasif gelir ve oyun sonu canlı para grafiği!</p>
+          <p>Mouse ile 360° dönen izometrik 3D tahta, 3D ev/oteller, borç-faiz sistemi ve oyun sonu canlı para grafiği!</p>
         </div>
-        <span class="game-badge badge-p2p">🧊 3D • 📊 Para Grafiği</span>
+        <span class="game-badge badge-p2p">🧊 3D İzometrik • 📊 Grafik</span>
       `;
       grid.appendChild(emCard);
     };
@@ -831,7 +928,7 @@
   }
 
   // =========================================================================
-  // 7. OYUN: ONLINE EMLAK KRALI (40 KARE + 3D + KART ORANI + PARA GRAFİĞİ)
+  // 7. OYUN: ONLINE EMLAK KRALI (İZOMETRİK 3D TAHTA + KART ORANI + GRAFİK)
   // =========================================================================
   function startEmlakGame() {
     const root = getContainer();
@@ -953,7 +1050,7 @@
           <select id="emPawnSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" title="3D Piyon Modelini Seç">
             ${pawnOptionsHtml}
           </select>
-          ${canUse3D ? `<button class="em-3d-btn ${use3D ? '' : 'off'}" id="em3dToggleBtn">${use3D ? '🧊 3D: Açık' : '🧊 2D Mod'}</button>` : ''}
+          ${canUse3D ? `<button class="em-3d-btn ${use3D ? '' : 'off'}" id="em3dToggleBtn">${use3D ? '🧊 3D İzometrik' : '🧊 2D Mod'}</button>` : ''}
           <button style="background:#059669; padding:6px 11px; font-size:12px;" id="emStartOnlineBtn">🎲 Online Başlat</button>
           <button style="background:#4f46e5; padding:6px 11px; font-size:12px;" id="emStartBotBtn">🤖 Botlarla Başlat</button>
         </div>
@@ -994,11 +1091,36 @@
         <div class="emlak-wrap">
           <div class="emlak-board-shell">
             <div class="emlak-board-stage ${use3D ? 'emlak-3d-on' : ''}" id="emBoardStage">
+              <!-- 3D İZOMETRİK TAHTA + KONTROL PANELİ -->
+              <div id="em3dPanel">
+                <div class="em3d-viewport">
+                  <div id="em3dCanvasHost"></div>
+                  <div class="em3d-hud-top">
+                    <div class="em3d-hud-pill" id="em3dTurnHud">🏙️ EMLAK KRALI 3D</div>
+                    <div class="em3d-cam-btns">
+                      <button class="em3d-cam-btn" id="emCamIsoBtn" title="Standart izometrik açıya dön">🎥 İzometrik</button>
+                      <button class="em3d-cam-btn" id="emCamTopBtn" title="Tepeden kuş bakışı bak">⬇️ Kuş Bakışı</button>
+                    </div>
+                  </div>
+                  <div class="em3d-hint-bottom">🖱️ Sürükle: 360° Döndür • Tekerlek: Yakınlaştır • Kareye Tıkla: Tapu & İnşaat</div>
+                </div>
+                <div class="em3d-control-dock">
+                  <div class="em3d-dock-top">
+                    <div class="em3d-dice-badge" id="em3dDiceReadout">🎲 1 + 1 = 2</div>
+                    <div class="em-actions" id="em3dActions"></div>
+                  </div>
+                  <div class="em3d-log" id="em3dLog"></div>
+                </div>
+              </div>
+
+              <!-- 2D KLASİK TAHTA -->
               <div class="emlak-board" id="emBoard"></div>
-              <div id="em3dBoardLayer"></div>
+
+              <!-- CANLI POPUP BİLDİRİMLERİ -->
               <div id="emPopupStack"></div>
             </div>
           </div>
+
           <div class="em-side">
             <div class="side-title">
               <span>👥 Oyuncular</span>
@@ -1056,9 +1178,16 @@
 
     let emlak3D = null;
     if (canUse3D) {
-      const boardEl = document.getElementById('emBoard');
-      const layerEl = document.getElementById('em3dBoardLayer');
-      emlak3D = window.Emlak3D.createBoard3D(boardEl, layerEl);
+      const canvasHost = document.getElementById('em3dCanvasHost');
+      emlak3D = window.Emlak3D.createBoard3D(canvasHost, {
+        boardDef: BOARD_DEF,
+        groups: GROUPS,
+        onTileClick: (idx) => {
+          selectedTile = idx;
+          playTick();
+          renderAll();
+        }
+      });
       if (emlak3D) emlak3D.setEnabled(use3D);
     }
 
@@ -1083,7 +1212,7 @@
       parkPot: 150,
       winnerName: null,
       moneyHistory: [],
-      log: ['🏙️ Yukarıdaki başlangıç parası ve % oranlarını ayarlayıp oyunu başlat!'],
+      log: ['🏙️ Mouse ile tahtayı 360° döndürebilir, ayarları seçip oyunu başlatabilirsin!'],
       sfxSeq: 0,
       sfxType: null,
       animSeq: 0,
@@ -1144,14 +1273,7 @@
 
     function pushPopup(title, text, theme = 'info', badge = '', badgeType = '') {
       state.popupSeq++;
-      state.popups.push({
-        seq: state.popupSeq,
-        title,
-        text,
-        theme,
-        badge,
-        badgeType
-      });
+      state.popups.push({ seq: state.popupSeq, title, text, theme, badge, badgeType });
       if (state.popups.length > 16) state.popups.shift();
     }
 
@@ -1161,7 +1283,6 @@
       const vals = state.players.map(p => Math.round(p.money));
       const alive = state.players.map(p => !p.bankrupt);
 
-      // Aynı etiketle ardışık birebir kopya oluşmasını engelle
       const last = state.moneyHistory[state.moneyHistory.length - 1];
       if (last && label === 'Final' && last.label === 'Final') {
         last.vals = vals;
@@ -1176,7 +1297,6 @@
         alive
       });
 
-      // Çok uzun oyunlarda P2P paketini hafif tut (ilk ve son noktaları koruyarak seyrelt)
       if (state.moneyHistory.length > 260) {
         const compacted = [state.moneyHistory[0]];
         for (let i = 1; i < state.moneyHistory.length - 1; i += 2) {
@@ -1261,7 +1381,6 @@
       const xFor = (i) => hist.length <= 1 ? pad.left + plotW / 2 : pad.left + (i / (hist.length - 1)) * plotW;
       const yFor = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
 
-      // Yatay ızgara ve Y ekseni etiketleri
       const yTicks = 5;
       ctx.font = '11px Segoe UI';
       ctx.textAlign = 'right';
@@ -1279,7 +1398,6 @@
         ctx.fillText(fmtMoney(val), pad.left - 8, y + 4);
       }
 
-      // 0₺ referans çizgisi (hem pozitif hem negatif değer varsa)
       if (minV < 0 && maxV > 0) {
         const y0 = yFor(0);
         ctx.save();
@@ -1293,7 +1411,6 @@
         ctx.restore();
       }
 
-      // X ekseni etiketleri
       ctx.textAlign = 'center';
       ctx.fillStyle = '#94a3b8';
       ctx.font = '10.5px Segoe UI';
@@ -1307,7 +1424,6 @@
         ctx.fillText('Final', xFor(hist.length - 1), H - 14);
       }
 
-      // Hover dikey çizgisi
       if (hoverIdx >= 0 && hoverIdx < hist.length) {
         const hx = xFor(hoverIdx);
         ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
@@ -1318,7 +1434,6 @@
         ctx.stroke();
       }
 
-      // Her oyuncu için para eğrisi
       state.players.forEach((p, pIdx) => {
         const pts = [];
         for (let i = 0; i < hist.length; i++) {
@@ -1326,7 +1441,7 @@
           if (typeof val !== 'number') continue;
           const isAlive = hist[i].alive ? hist[i].alive[pIdx] : true;
           pts.push({ i, x: xFor(i), y: yFor(val), val, alive: isAlive });
-          if (!isAlive) break; // İflas ettiği noktada çizgiyi bitir
+          if (!isAlive) break;
         }
         if (!pts.length) return;
 
@@ -1341,7 +1456,6 @@
         });
         ctx.stroke();
 
-        // Noktalar (az nokta varsa hepsine, çoksa sadece baş/son/hover)
         pts.forEach((pt, idx) => {
           const showDot = pts.length <= 28 || idx === 0 || idx === pts.length - 1 || pt.i === hoverIdx;
           if (!showDot) return;
@@ -1354,20 +1468,15 @@
           ctx.stroke();
         });
 
-        // Son nokta ikonu (Kazanan tacı veya iflas kurukafası)
         const lastPt = pts[pts.length - 1];
         if (lastPt) {
           ctx.font = '14px Segoe UI';
           ctx.textAlign = 'center';
-          if (!lastPt.alive) {
-            ctx.fillText('💀', lastPt.x, lastPt.y - 8);
-          } else if (state.winnerName && p.name === state.winnerName && !p.bankrupt) {
-            ctx.fillText('👑', lastPt.x, lastPt.y - 9);
-          }
+          if (!lastPt.alive) ctx.fillText('💀', lastPt.x, lastPt.y - 8);
+          else if (state.winnerName && p.name === state.winnerName && !p.bankrupt) ctx.fillText('👑', lastPt.x, lastPt.y - 9);
         }
       });
 
-      // Hover bilgi satırını güncelle
       const hoverEl = document.getElementById('emChartHover');
       if (hoverEl) {
         if (hoverIdx >= 0 && hoverIdx < hist.length) {
@@ -1425,9 +1534,7 @@
       const stack = document.getElementById('emPopupStack');
       if (!stack || !p) return;
 
-      while (stack.children.length >= 3) {
-        stack.removeChild(stack.firstChild);
-      }
+      while (stack.children.length >= 3) stack.removeChild(stack.firstChild);
 
       const card = document.createElement('div');
       card.className = `em-popup-card theme-${esc(p.theme || 'info')}`;
@@ -1462,9 +1569,8 @@
 
       lastSeenPopupSeq = unseen[unseen.length - 1].seq;
       unseen.forEach((p, idx) => {
-        if (idx === 0) {
-          displaySinglePopup(p);
-        } else {
+        if (idx === 0) displaySinglePopup(p);
+        else {
           const t = setTimeout(() => { if (running) displaySinglePopup(p); }, idx * 240);
           popupTimers.push(t);
         }
@@ -1607,9 +1713,7 @@
       }
       if (def.type === 'prop') {
         const mult = [1, 3, 5, 8, 12];
-        if (st.houses === 0) {
-          return ownsFullGroup(st.owner, def.group) ? def.rent * 2 : def.rent;
-        }
+        if (st.houses === 0) return ownsFullGroup(st.owner, def.group) ? def.rent * 2 : def.rent;
         return def.rent * (mult[st.houses] || 12);
       }
       return 0;
@@ -1620,9 +1724,7 @@
     }
 
     function getNextPassReward(p) {
-      if (!p.passCount || p.passCount === 0) {
-        return Math.round(state.startMoney / 5);
-      }
+      if (!p.passCount || p.passCount === 0) return Math.round(state.startMoney / 5);
       return Math.round((p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100));
     }
 
@@ -1842,11 +1944,8 @@
     function handlePassStart(p) {
       p.passCount = (p.passCount || 0) + 1;
       let rawReward = 0;
-      if (p.passCount === 1) {
-        rawReward = state.startMoney / 5;
-      } else {
-        rawReward = (p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100);
-      }
+      if (p.passCount === 1) rawReward = state.startMoney / 5;
+      else rawReward = (p.lastPassReward || (state.startMoney / 5)) * (1 + state.passGrowthRate / 100);
       p.lastPassReward = rawReward;
       const passReward = Math.round(rawReward);
 
@@ -2090,13 +2189,8 @@
         pushLog(`🎲 ${p.name} zar attı: ${d1} + ${d2} = ${sum}${isDouble ? ' (ÇİFT!)' : ''}`);
 
         let endedOnStart = false;
-        if (passedStart) {
-          endedOnStart = handlePassStart(p);
-        }
-
-        if (!endedOnStart && !p.bankrupt && state.status === 'playing') {
-          resolveLanding(p);
-        }
+        if (passedStart) endedOnStart = handlePassStart(p);
+        if (!endedOnStart && !p.bankrupt && state.status === 'playing') resolveLanding(p);
 
         state.animSeq++;
         state.lastAnim = {
@@ -2182,11 +2276,8 @@
 
     function dispatchCmd(cmd, arg) {
       if (state.status !== 'playing' || isAnimating) return;
-      if (isHost) {
-        executeHostCmd(EXTRA_CLIENT_ID, cmd, arg);
-      } else if (state.matchId) {
-        sendEmlak({ action: 'cmd', matchId: state.matchId, id: EXTRA_CLIENT_ID, cmd, arg });
-      }
+      if (isHost) executeHostCmd(EXTRA_CLIENT_ID, cmd, arg);
+      else if (state.matchId) sendEmlak({ action: 'cmd', matchId: state.matchId, id: EXTRA_CLIENT_ID, cmd, arg });
     }
 
     function scheduleBotIfNeeded() {
@@ -2203,37 +2294,24 @@
         const botDebtComfort = -Math.min(3500, Math.round(state.debtLimit * 0.35));
 
         if (state.phase === 'roll') {
-          if (cur.jailTurns > 0 && cur.money > -1500 && canSpend(cur, 50)) {
-            executeHostCmd(cur.id, 'pay_bail');
-          } else {
-            executeHostCmd(cur.id, 'roll');
-          }
+          if (cur.jailTurns > 0 && cur.money > -1500 && canSpend(cur, 50)) executeHostCmd(cur.id, 'pay_bail');
+          else executeHostCmd(cur.id, 'roll');
         } else if (state.phase === 'buy') {
           const def = BOARD_DEF[cur.pos];
-          if (canSpend(cur, def.price) && (cur.money - def.price >= botDebtComfort)) {
-            executeHostCmd(cur.id, 'buy');
-          } else {
-            executeHostCmd(cur.id, 'pass');
-          }
+          if (canSpend(cur, def.price) && (cur.money - def.price >= botDebtComfort)) executeHostCmd(cur.id, 'buy');
+          else executeHostCmd(cur.id, 'pass');
         } else if (state.phase === 'end') {
           if (cur.money < -state.debtLimit * 0.72) {
             const owned = state.tiles.find(t => t.owner === cur.id);
-            if (owned) {
-              executeHostCmd(cur.id, 'sell', owned.idx);
-              return;
-            }
+            if (owned) { executeHostCmd(cur.id, 'sell', owned.idx); return; }
           }
           const upgradable = state.tiles.find(t => {
             const d = BOARD_DEF[t.idx];
             return d.type === 'prop' && t.owner === cur.id && ownsFullGroup(cur.id, d.group) && t.houses < 4 && canSpend(cur, d.houseCost) && (cur.money - d.houseCost >= botDebtComfort);
           });
-          if (upgradable) {
-            executeHostCmd(cur.id, 'build', upgradable.idx);
-          } else if (state.canRollAgain) {
-            executeHostCmd(cur.id, 'roll');
-          } else {
-            executeHostCmd(cur.id, 'end');
-          }
+          if (upgradable) executeHostCmd(cur.id, 'build', upgradable.idx);
+          else if (state.canRollAgain) executeHostCmd(cur.id, 'roll');
+          else executeHostCmd(cur.id, 'end');
         }
       }, 650);
     }
@@ -2302,13 +2380,9 @@
       const canSell = isMyTurn && st.owner === EXTRA_CLIENT_ID;
 
       let rentDisplay = '';
-      if (def.type === 'util') {
-        rentDisplay = 'Zar × 5₺ (2 kurum: ×12₺)';
-      } else if (def.type === 'station') {
-        rentDisplay = st.owner ? `${fmtMoney(calcRent(selectedTile))} (25/50/100/200₺)` : '25 / 50 / 100 / 200₺';
-      } else {
-        rentDisplay = fmtMoney(st.owner ? calcRent(selectedTile) : def.rent);
-      }
+      if (def.type === 'util') rentDisplay = 'Zar × 5₺ (2 kurum: ×12₺)';
+      else if (def.type === 'station') rentDisplay = st.owner ? `${fmtMoney(calcRent(selectedTile))} (25/50/100/200₺)` : '25 / 50 / 100 / 200₺';
+      else rentDisplay = fmtMoney(st.owner ? calcRent(selectedTile) : def.rent);
 
       const housesText = def.type === 'prop'
         ? (st.houses === 4 ? '🏨 Otel (Maks)' : (st.houses > 0 ? '🏠'.repeat(st.houses) : 'Ev yok'))
@@ -2338,15 +2412,78 @@
       if (sBtn) sBtn.onclick = () => dispatchCmd('sell', selectedTile);
     }
 
+    function buildActionHtml(curP, isMyTurn) {
+      if (state.status === 'lobby') {
+        return `<div style="font-size:12.5px; color:#cbd5e1; text-align:center;">Ayarları seçip <b>Online Başlat</b> veya <b>Botlarla Başlat</b> butonuna bas!</div>`;
+      }
+      if (state.status === 'finished') {
+        return `
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <div style="font-size:16px; font-weight:800; color:#fde047;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>
+            <button style="background:linear-gradient(135deg,#d97706,#eab308); color:#0f172a; font-weight:800;" id="actShowChart">📊 Oyun Sonu Para Grafiğini Aç</button>
+          </div>
+        `;
+      }
+      if (isAnimating) {
+        return `<div style="font-size:13px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
+      }
+      if (!isMyTurn) {
+        return `<div style="font-size:13px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
+      }
+      if (state.phase === 'roll') {
+        if (curP.jailTurns > 0) {
+          const bailAllowed = canSpend(curP, 50);
+          const bailDebt = curP.money < 50;
+          return `
+            <button style="background:#2563eb;" id="actRoll">🎲 Çift Zar Dene</button>
+            ${bailAllowed ? `<button style="background:#d97706;" id="actBail">🔓 50₺ Kefalet Öde${bailDebt ? ' (Borçla)' : ''}</button>` : ''}
+          `;
+        }
+        return `<button style="background:#059669;" id="actRoll">🎲 Zar At</button>`;
+      }
+      if (state.phase === 'buy') {
+        const d = BOARD_DEF[curP.pos];
+        const canBuy = canSpend(curP, d.price);
+        const onDebt = curP.money < d.price;
+        const buyBg = !canBuy ? '#475569' : (onDebt ? '#d97706' : '#059669');
+        const buyLabel = !canBuy
+          ? `🚫 ${d.name} (Borç Limiti Aşılır)`
+          : `🏠 ${d.name} Al (${fmtMoney(d.price)}${onDebt ? ' • Borçla' : ''})`;
+        return `
+          <button style="background:${buyBg};" id="actBuy" ${canBuy ? '' : 'disabled'}>${buyLabel}</button>
+          <button style="background:#475569;" id="actPass">⏭️ Pas Geç</button>
+        `;
+      }
+      if (state.phase === 'end') {
+        const endWarn = curP.money < 0 ? ` (Faiz -%${state.interestRate})` : '';
+        return state.canRollAgain
+          ? `<button style="background:#2563eb;" id="actRoll">🎲 Çift Attın! Tekrar Zar At</button>`
+          : `<button style="background:${curP.money < 0 ? '#dc2626' : '#d97706'};" id="actEnd">✅ Sırayı Bitir${endWarn}</button>`;
+      }
+      return '';
+    }
+
+    function bindActionButtons() {
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+      bind('actRoll', () => dispatchCmd('roll'));
+      bind('actBail', () => dispatchCmd('pay_bail'));
+      bind('actBuy', () => dispatchCmd('buy'));
+      bind('actPass', () => dispatchCmd('pass'));
+      bind('actEnd', () => dispatchCmd('end'));
+      bind('actShowChart', () => openMoneyChartModal());
+    }
+
     function renderAll() {
       pruneLobby();
       const boardEl = document.getElementById('emBoard');
+      const panel3DEl = document.getElementById('em3dPanel');
       const stageEl = document.getElementById('emBoardStage');
       const playersEl = document.getElementById('emPlayersList');
       const lobbyInfo = document.getElementById('emLobbyInfo');
       if (!boardEl || !playersEl) return;
 
-      if (stageEl) stageEl.classList.toggle('emlak-3d-on', !!(use3D && emlak3D));
+      const is3DActive = !!(use3D && emlak3D);
+      if (stageEl) stageEl.classList.toggle('emlak-3d-on', is3DActive);
 
       lobbyInfo.textContent = state.status === 'lobby'
         ? `${lobby.size} kişi lobide`
@@ -2397,158 +2534,134 @@
         }).join('');
       }
 
-      boardEl.innerHTML = '';
       const curP = state.status === 'playing' ? currentPlayer() : null;
       const isMyTurn = curP && curP.id === EXTRA_CLIENT_ID;
-
-      BOARD_DEF.forEach(def => {
-        const st = state.tiles[def.idx];
-        const pos = tileGridPos(def.idx);
-        const isCorner = (def.idx % 10 === 0);
-        const owner = st.owner ? state.players.find(p => p.id === st.owner) : null;
-        const canUp = isMyTurn && !isAnimating && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && ownsFullGroup(EXTRA_CLIENT_ID, def.group) && st.houses < 4 && canSpend(curP, def.houseCost);
-
-        const tile = document.createElement('div');
-        tile.dataset.idx = String(def.idx);
-        tile.className = 'em-tile' +
-          (isCorner ? ' corner' : '') +
-          (selectedTile === def.idx ? ' selected' : '') +
-          (canUp ? ' upgradable' : '') +
-          (glowTileIdx === def.idx ? ' step-glow' : '');
-        tile.style.gridRow = pos.row;
-        tile.style.gridColumn = pos.col;
-        tile.onclick = () => { selectedTile = def.idx; renderAll(); };
-
-        const barColor = def.group ? GROUPS[def.group].color : (isCorner ? '#1d4ed8' : '#334155');
-        const houseBadge = st.houses === 4 ? '🏨' : (st.houses > 0 ? `🏠×${st.houses}` : '');
-        const subText = def.price ? `${def.price}₺` : (def.amount ? `-${def.amount}₺` : '');
-
-        const tokensHere = state.players
-          .filter(p => !p.bankrupt && ((visualPos[p.id] !== undefined ? visualPos[p.id] : p.pos) === def.idx))
-          .map(p => `<span class="em-token ${hoppingPlayerId === p.id ? 'hopping' : ''}" style="background:${p.color};" title="${esc(p.name)}"></span>`)
-          .join('');
-
-        tile.innerHTML = `
-          <div class="em-bar" style="background:${barColor};">${houseBadge}</div>
-          ${owner ? `<span class="em-owner-dot" style="background:${owner.color};" title="Sahibi: ${esc(owner.name)}"></span>` : ''}
-          <div class="em-tile-body">
-            ${def.icon ? `<div style="font-size:13px; line-height:1;">${def.icon}</div>` : ''}
-            <div class="em-name">${def.name}</div>
-            ${subText ? `<div class="em-price">${subText}</div>` : ''}
-          </div>
-          <div class="em-tokens">${tokensHere}</div>
-        `;
-        boardEl.appendChild(tile);
-      });
-
-      const center = document.createElement('div');
-      center.className = 'em-center';
-
-      let actionHtml = '';
-      if (state.status === 'lobby') {
-        actionHtml = `<div style="font-size:13px; color:#cbd5e1; text-align:center;">Yukarıdaki <b>Başlangıç Parası</b>, <b>Faiz/Pasif Gelir</b> ve <b>Şans/Hazine %</b> ayarlarını seçip oyunu başlat!</div>`;
-      } else if (state.status === 'finished') {
-        actionHtml = `
-          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-            <div style="font-size:19px; font-weight:800; color:#fde047; text-align:center;">👑 KAZANAN: ${esc(state.winnerName || '-')}!</div>
-            <button style="background:linear-gradient(135deg,#d97706,#eab308); color:#0f172a; font-weight:800;" id="actShowChart">📊 Oyun Sonu Para Grafiğini Aç</button>
-          </div>
-        `;
-      } else if (isAnimating) {
-        actionHtml = `<div style="font-size:13px; color:#fde047; text-align:center;">🎲 <b>${esc(curP ? curP.name : '')}</b> zar atıyor ve ilerliyor...</div>`;
-      } else if (isMyTurn) {
-        if (state.phase === 'roll') {
-          if (curP.jailTurns > 0) {
-            const bailAllowed = canSpend(curP, 50);
-            const bailDebt = curP.money < 50;
-            actionHtml = `
-              <button style="background:#2563eb;" id="actRoll">🎲 Çift Zar Dene</button>
-              ${bailAllowed ? `<button style="background:#d97706;" id="actBail">🔓 50₺ Kefalet Öde${bailDebt ? ' (Borçla)' : ''}</button>` : ''}
-            `;
-          } else {
-            actionHtml = `<button style="background:#059669;" id="actRoll">🎲 Zar At</button>`;
-          }
-        } else if (state.phase === 'buy') {
-          const d = BOARD_DEF[curP.pos];
-          const canBuy = canSpend(curP, d.price);
-          const onDebt = curP.money < d.price;
-          const buyBg = !canBuy ? '#475569' : (onDebt ? '#d97706' : '#059669');
-          const buyLabel = !canBuy
-            ? `🚫 ${d.name} (Borç Limiti Aşılır)`
-            : `🏠 ${d.name} Al (${fmtMoney(d.price)}${onDebt ? ' • Borçla' : ''})`;
-          actionHtml = `
-            <button style="background:${buyBg};" id="actBuy" ${canBuy ? '' : 'disabled'}>${buyLabel}</button>
-            <button style="background:#475569;" id="actPass">⏭️ Pas Geç</button>
-          `;
-        } else if (state.phase === 'end') {
-          const endWarn = curP.money < 0 ? ` (Faiz -%${state.interestRate})` : '';
-          actionHtml = state.canRollAgain
-            ? `<button style="background:#2563eb;" id="actRoll">🎲 Çift Attın! Tekrar Zar At</button>`
-            : `<button style="background:${curP.money < 0 ? '#dc2626' : '#d97706'};" id="actEnd">✅ Sırayı Bitir${endWarn}</button>`;
-        }
-      } else {
-        actionHtml = `<div style="font-size:13px; color:#94a3b8; text-align:center;">⏳ <b>${esc(curP ? curP.name : '')}</b> hamlesini yapıyor...</div>`;
-      }
-
-      const d1Face = DICE_FACES[(visualDice[0] || 1) - 1] || '⚀';
-      const d2Face = DICE_FACES[(visualDice[1] || 1) - 1] || '⚀';
-      const dieCls = isDiceRolling ? 'rolling' : 'landed';
-      const is3DActive = !!(use3D && emlak3D);
+      const actionHtml = buildActionHtml(curP, isMyTurn);
       const readoutText = isDiceRolling
         ? '🎲 Zarlar atılıyor...'
         : `🎲 ${visualDice[0]} + ${visualDice[1]} = ${visualDice[0] + visualDice[1]}${visualDice[0] === visualDice[1] && state.status === 'playing' ? ' (ÇİFT!)' : ''}`;
 
-      const diceAreaHtml = is3DActive
-        ? `<div class="em-dice-wrap">
-             <div class="em-dice-row tray-3d" id="emDiceRow"></div>
-             <div class="em-dice-readout">${readoutText}</div>
-           </div>`
-        : `<div class="em-dice-wrap">
-             <div class="em-dice-row" id="emDiceRow">
-               <div class="em-die ${dieCls}" id="emDie1">${d1Face}</div>
-               <div style="font-size:20px; font-weight:800; color:#94a3b8;">+</div>
-               <div class="em-die ${dieCls}" id="emDie2">${d2Face}</div>
-             </div>
-           </div>`;
+      if (is3DActive) {
+        boardEl.style.display = 'none';
+        boardEl.innerHTML = '';
+        if (panel3DEl) panel3DEl.style.display = 'flex';
 
-      center.innerHTML = `
-        <div class="em-center-top">
-          <div style="font-size:14px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
-            ${state.status === 'playing' ? `🎯 Sıra: ${getPawnIcon(curP.pawn)} ${esc(curP.name)}` : '🏙️ EMLAK KRALI (3D)'}
+        const hudEl = document.getElementById('em3dTurnHud');
+        if (hudEl) {
+          hudEl.innerHTML = `
+            <span style="color:${curP ? curP.color : '#60a5fa'};">
+              ${state.status === 'playing' ? `🎯 Sıra: ${getPawnIcon(curP.pawn)} ${esc(curP.name)}` : '🏙️ EMLAK KRALI 3D'}
+            </span>
+            <span style="color:#f87171; font-size:11px;">📉 %${state.interestRate}</span>
+            <span style="color:#34d399; font-size:11px;">📈 +%${state.passGrowthRate}</span>
+            <span style="color:#93c5fd; font-size:11px;">🏦 %${state.passiveRate}</span>
+            <span style="color:#c084fc; font-size:11px;">🃏 %${state.cardRate}</span>
+            <span style="color:#fde047; font-size:11px;">🅿️ ${fmtMoney(state.parkPot)}</span>
+          `;
+        }
+        const diceReadEl = document.getElementById('em3dDiceReadout');
+        if (diceReadEl) diceReadEl.textContent = readoutText;
+
+        const actBox = document.getElementById('em3dActions');
+        if (actBox) actBox.innerHTML = actionHtml;
+
+        const logBox = document.getElementById('em3dLog');
+        if (logBox) logBox.innerHTML = state.log.map(line => `<div>${esc(line)}</div>`).join('');
+
+        bindActionButtons();
+        emlak3D.syncState(state, visualPos, selectedTile, glowTileIdx);
+      } else {
+        if (panel3DEl) panel3DEl.style.display = 'none';
+        boardEl.style.display = 'grid';
+        boardEl.innerHTML = '';
+
+        BOARD_DEF.forEach(def => {
+          const st = state.tiles[def.idx];
+          const pos = tileGridPos(def.idx);
+          const isCorner = (def.idx % 10 === 0);
+          const owner = st.owner ? state.players.find(p => p.id === st.owner) : null;
+          const canUp = isMyTurn && !isAnimating && def.type === 'prop' && st.owner === EXTRA_CLIENT_ID && ownsFullGroup(EXTRA_CLIENT_ID, def.group) && st.houses < 4 && canSpend(curP, def.houseCost);
+
+          const tile = document.createElement('div');
+          tile.dataset.idx = String(def.idx);
+          tile.className = 'em-tile' +
+            (isCorner ? ' corner' : '') +
+            (selectedTile === def.idx ? ' selected' : '') +
+            (canUp ? ' upgradable' : '') +
+            (glowTileIdx === def.idx ? ' step-glow' : '');
+          tile.style.gridRow = pos.row;
+          tile.style.gridColumn = pos.col;
+          tile.onclick = () => { selectedTile = def.idx; renderAll(); };
+
+          const barColor = def.group ? GROUPS[def.group].color : (isCorner ? '#1d4ed8' : '#334155');
+          const houseBadge = st.houses === 4 ? '🏨' : (st.houses > 0 ? `🏠×${st.houses}` : '');
+          const subText = def.price ? `${def.price}₺` : (def.amount ? `-${def.amount}₺` : '');
+
+          const tokensHere = state.players
+            .filter(p => !p.bankrupt && ((visualPos[p.id] !== undefined ? visualPos[p.id] : p.pos) === def.idx))
+            .map(p => `<span class="em-token ${hoppingPlayerId === p.id ? 'hopping' : ''}" style="background:${p.color};" title="${esc(p.name)}"></span>`)
+            .join('');
+
+          tile.innerHTML = `
+            <div class="em-bar" style="background:${barColor};">${houseBadge}</div>
+            ${owner ? `<span class="em-owner-dot" style="background:${owner.color};" title="Sahibi: ${esc(owner.name)}"></span>` : ''}
+            <div class="em-tile-body">
+              ${def.icon ? `<div style="font-size:13px; line-height:1;">${def.icon}</div>` : ''}
+              <div class="em-name">${def.name}</div>
+              ${subText ? `<div class="em-price">${subText}</div>` : ''}
+            </div>
+            <div class="em-tokens">${tokensHere}</div>
+          `;
+          boardEl.appendChild(tile);
+        });
+
+        const center = document.createElement('div');
+        center.className = 'em-center';
+
+        const d1Face = DICE_FACES[(visualDice[0] || 1) - 1] || '⚀';
+        const d2Face = DICE_FACES[(visualDice[1] || 1) - 1] || '⚀';
+        const dieCls = isDiceRolling ? 'rolling' : 'landed';
+
+        center.innerHTML = `
+          <div class="em-center-top">
+            <div style="font-size:14px; font-weight:700; color:${curP ? curP.color : '#60a5fa'};">
+              ${state.status === 'playing' ? `🎯 Sıra: ${getPawnIcon(curP.pawn)} ${esc(curP.name)}` : '🏙️ EMLAK KRALI (2D)'}
+            </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#f87171;">📉 %${state.interestRate}</span>
+              <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#34d399;">📈 +%${state.passGrowthRate}</span>
+              <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#93c5fd;">🏦 %${state.passiveRate}</span>
+              <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#c084fc;">🃏 %${state.cardRate}</span>
+              <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#fde047;">🅿️ ${fmtMoney(state.parkPot)}</span>
+            </div>
           </div>
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#f87171;">📉 %${state.interestRate}</span>
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#34d399;">📈 +%${state.passGrowthRate}</span>
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#93c5fd;">🏦 %${state.passiveRate}</span>
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#c084fc;">🃏 %${state.cardRate}</span>
-            <span style="font-size:10.5px; background:#1e293b; padding:3px 7px; border-radius:10px; color:#fde047;">🅿️ ${fmtMoney(state.parkPot)}</span>
+
+          <div class="em-dice-wrap">
+            <div class="em-dice-row" id="emDiceRow">
+              <div class="em-die ${dieCls}" id="emDie1">${d1Face}</div>
+              <div style="font-size:20px; font-weight:800; color:#94a3b8;">+</div>
+              <div class="em-die ${dieCls}" id="emDie2">${d2Face}</div>
+            </div>
           </div>
-        </div>
 
-        ${diceAreaHtml}
+          <div class="em-actions">${actionHtml}</div>
 
-        <div class="em-actions">${actionHtml}</div>
-
-        <div class="em-log">
-          ${state.log.map(line => `<div>${esc(line)}</div>`).join('')}
-        </div>
-      `;
-      boardEl.appendChild(center);
-
-      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
-      bind('actRoll', () => dispatchCmd('roll'));
-      bind('actBail', () => dispatchCmd('pay_bail'));
-      bind('actBuy', () => dispatchCmd('buy'));
-      bind('actPass', () => dispatchCmd('pass'));
-      bind('actEnd', () => dispatchCmd('end'));
-      bind('actShowChart', () => openMoneyChartModal());
+          <div class="em-log">
+            ${state.log.map(line => `<div>${esc(line)}</div>`).join('')}
+          </div>
+        `;
+        boardEl.appendChild(center);
+        bindActionButtons();
+      }
 
       renderInspector();
-
-      if (emlak3D) {
-        emlak3D.syncState(state, visualPos);
-      }
     }
+
+    // Kamera butonları
+    const isoBtn = document.getElementById('emCamIsoBtn');
+    if (isoBtn && emlak3D) isoBtn.onclick = () => emlak3D.resetCamera();
+    const topBtn = document.getElementById('emCamTopBtn');
+    if (topBtn && emlak3D) topBtn.onclick = () => emlak3D.setTopView();
 
     // Grafik modalı fare etkileşimi ve kapatma
     const chartModal = document.getElementById('emChartModal');
@@ -2556,9 +2669,7 @@
     const chartCloseBtn = document.getElementById('emChartCloseBtn');
     if (chartCloseBtn) chartCloseBtn.onclick = closeMoneyChartModal;
     if (chartModal) {
-      chartModal.onclick = (e) => {
-        if (e.target === chartModal) closeMoneyChartModal();
-      };
+      chartModal.onclick = (e) => { if (e.target === chartModal) closeMoneyChartModal(); };
     }
     if (chartCanvas) {
       chartCanvas.addEventListener('mousemove', (e) => {
@@ -2569,8 +2680,7 @@
         const padLeft = 78, padRight = 24;
         const plotW = chartCanvas.width - padLeft - padRight;
         const ratio = Math.min(1, Math.max(0, (mx - padLeft) / plotW));
-        const idx = Math.round(ratio * (hist.length - 1));
-        drawMoneyChart(idx);
+        drawMoneyChart(Math.round(ratio * (hist.length - 1)));
       });
       chartCanvas.addEventListener('mouseleave', () => drawMoneyChart(-1));
     }
@@ -2591,7 +2701,7 @@
       toggle3DBtn.onclick = () => {
         use3D = !use3D;
         localStorage.setItem('bizimses_emlak_3d', use3D ? 'on' : 'off');
-        toggle3DBtn.textContent = use3D ? '🧊 3D: Açık' : '🧊 2D Mod';
+        toggle3DBtn.textContent = use3D ? '🧊 3D İzometrik' : '🧊 2D Mod';
         toggle3DBtn.classList.toggle('off', !use3D);
         emlak3D.setEnabled(use3D);
         renderAll();
